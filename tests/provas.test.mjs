@@ -85,3 +85,12 @@ test("perguntas: com um mês quebrado, recusa o acumulado e avisa no pior mês",
   assert.ok(responder("resultado", ana, jul).recusa);
   assert.match(responder("pior", ana, ana.meses[0]).texto, /Atenção: julho de 2026 não pôde ser calculado/);
 });
+
+test("Lina no chat: cada tipo de resposta tem uma pose que existe", async () => {
+  const { poseDaLina, POSES } = await import("../js/perguntas.js");
+  const { existsSync } = await import("node:fs");
+  for (const pose of Object.values(POSES)) assert.ok(existsSync(new URL(`../assets/lina/${pose}.webp`, import.meta.url)), pose);
+  assert.equal(poseDaLina({ recusa: "x", tipo: "limite" }), "lina-alerta");
+  assert.equal(poseDaLina({ recusa: "x" }), "lina-pensando");
+  assert.equal(poseDaLina({ texto: "x" }, "efeitos"), "lina-comparando");
+});

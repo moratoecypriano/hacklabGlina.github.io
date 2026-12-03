@@ -7,7 +7,7 @@ import {
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
 import { explicar, indexarLinhas, origem } from "./provas.js";
-import { PERGUNTAS, interpretar, responder } from "./perguntas.js";
+import { PERGUNTAS, interpretar, responder, poseDaLina, POSES } from "./perguntas.js";
 
 const PADRAO = { perfil: "P1", mes: "2026-07" }; // abre no caso que melhor mostra o problema
 const estado = { ...PADRAO };
@@ -15,6 +15,7 @@ let extrato = null;
 let dadosOriginais = null;
 let dadosAtuais = null;
 let indice = null;
+let conversa = { perfil: null, mensagens: [] };
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -134,7 +135,7 @@ function desenharMes(perfil, mes) {
       <details class="recolhivel-pequeno">
         <summary>O que é cada linha</summary>
         <dl class="explicacoes">
-          ${itens.map((c) => `<div><dt>${c.soCambio ? ICONES.cambio : ""}${esc(c.rotulo)}${c.soCambio ? ' <span class="so-cambio">só câmbio</span>' : ""}</dt><dd>${esc(c.explica)}</dd></div>`).join("")}
+          ${itens.map((c) => `<div><dt>${c.soCambio ? ICONES.cambio : ""}${esc(c.rotulo)}</dt><dd>${esc(c.explica)}</dd></div>`).join("")}
         </dl>
       </details>
     </section>
@@ -143,8 +144,8 @@ function desenharMes(perfil, mes) {
 
     <details class="bloco secao-recolhivel">
       <summary><h2>${perfil.carteira.length > 1 ? "Cada fundo no mês" : "O fundo no mês"}</h2><span class="previa">${esc(previaFundos(perfil))}</span></summary>
-      ${retorno}
       ${fundos(mes, perfil)}
+      ${retorno}
     </details>
 
     ${desenharPanorama(perfil)}
@@ -153,17 +154,28 @@ function desenharMes(perfil, mes) {
 
 function desenharPerguntas() {
   return `
-    <details class="bloco secao-recolhivel" id="perguntas">
-      <summary><h2>Pergunte ao extrato</h2><span class="previa">respostas só com os seus dados, e a origem de cada uma</span></summary>
-      <div class="perguntas-lista">
+    <section class="bloco" id="perguntas" aria-labelledby="t-lina">
+      <h2 id="t-lina">Pergunte à Lina</h2>
+      <div class="chat" id="chat" aria-live="polite">${desenharConversa()}</div>
+      <div class="perguntas-lista" aria-label="Perguntas prontas">
         ${PERGUNTAS.map((q) => `<button type="button" class="pergunta" data-pergunta="${q.id}">${esc(q.texto)}</button>`).join("")}
       </div>
       <form class="pergunta-livre" id="pergunta-livre">
         <label for="pergunta-texto">Ou escreva a sua pergunta</label>
-        <div><input id="pergunta-texto" name="pergunta" type="text" autocomplete="off" placeholder="Ex.: quanto paguei de taxa este mês?"><button type="submit">Perguntar</button></div>
+        <div><input id="pergunta-texto" name="pergunta" type="text" autocomplete="off" placeholder="Ex.: quanto paguei de taxa nos últimos 5 meses?"><button type="submit">Perguntar</button></div>
       </form>
-      <div class="resposta" id="resposta" aria-live="polite"></div>
-    </details>`;
+    </section>`;
+}
+
+function falaDaLina(pose, html) {
+  return `<div class="msg msg-lina"><img src="assets/lina/${pose}.webp" alt="" width="400" height="600"><div class="msg-balao">${html}</div></div>`;
+}
+
+function desenharConversa() {
+  const boasVindas = falaDaLina(POSES.ola, "<p>Oi! Eu respondo com os números do seu extrato. Escolha uma pergunta ou escreva a sua, sobre um mês ou um período.</p>");
+  return boasVindas + conversa.mensagens.slice(-6).map((m) => (m.de === "voce"
+    ? `<div class="msg msg-voce"><div class="msg-balao">${esc(m.texto)}</div></div>`
+    : falaDaLina(m.pose, m.html))).join("");
 }
 
 
@@ -232,27 +244,30 @@ function mostrarConta(chave) {
   dialogo.querySelector("#prova-titulo").textContent = ex.titulo;
   dialogo.querySelector("#prova-corpo").innerHTML = `
     <p class="prova-resumo">${esc(ex.resumo)}</p>
-    <ul class="prova-contas">${ex.contas.map((c) => `<li${c.startsWith("·") ? ' class="sub"' : ""}>${esc(c.replace(/^· /, ""))}</li>`).join("")}</ul>
-    <h3>De onde vêm os números</h3>
-    ${listaOrigem(ex.ids)}`;
+    <ul class="prova-contas">${ex.contas.map((c) => `<li${c.startsWith("·") ? ' class="sub"' : ""}>${esc(c.replace(/^· /, ""))}</li>`).join("")}</ul>`;
   dialogo.showModal();
 }
 
 // ------------------------------------------------------------------ perguntas
-function perguntar(entrada, ehId) {
+function perguntar(entrada, ehId, rotulo) {
   const perfil = extrato.perfis[estado.perfil];
   const mes = perfil.meses.find((m) => m.mes === estado.mes);
+  if (conversa.perfil !== perfil.perfil) conversa = { perfil: perfil.perfil, mensagens: [] };
   const alvo = ehId ? entrada : interpretar(entrada, perfil, Object.values(extrato.perfis), estado.mes, perfil.meses.map((m) => m.mes));
   const r = alvo.recusa ? alvo : responder(alvo, perfil, mes);
-  const caixa = $("#resposta");
+  const metrica = ehId ? String(entrada).split("@")[0] : alvo.metrica;
+  let html;
   if (r.recusa) {
-    caixa.innerHTML = `<div class="resposta-recusa"><p><strong>Não sei responder.</strong> ${esc(r.recusa)}</p>
-      <p class="dica">Pergunte sobre saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês, para um mês ou um período. Por exemplo: "quanto paguei de taxa nos últimos 5 meses?" ou "quanto ganhei entre março e junho?".</p></div>`;
-    return;
+    html = `<p>${esc(r.recusa)}</p>${r.tipo === "limite" || r.tipo === "bloqueio" ? "" : '<p class="dica">Posso falar de saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas e do pior ou melhor mês, de um mês ou de um período. Por exemplo: "quanto paguei de taxa nos últimos 5 meses?"</p>'}`;
+  } else {
+    const botoes = (r.provas ?? []).map((k) => `<button type="button" class="link" data-prova="${k}">Ver a conta${r.provas.length > 1 ? ` (${{ efeitoAtivo: "fundo", efeitoCambio: "câmbio", aportes: "colocou", resgates: "retirou" }[k] ?? k})` : ""}</button>`).join(" ");
+    const ir = r.irPara ? ` <a href="#${estado.perfil}-${r.irPara}">Abrir ${esc(nomeDoMes(r.irPara))}</a>` : "";
+    html = `<p>${esc(r.texto)}</p>${botoes || ir ? `<p>${botoes}${ir}</p>` : ""}`;
   }
-  const botoes = (r.provas ?? []).map((k) => `<button type="button" class="link" data-prova="${k}">Ver a conta${r.provas.length > 1 ? ` (${{ efeitoAtivo: "fundo", efeitoCambio: "câmbio", aportes: "colocou", resgates: "retirou" }[k] ?? k})` : ""}</button>`).join(" ");
-  const ir = r.irPara ? ` <a href="#${estado.perfil}-${r.irPara}">Abrir ${esc(nomeDoMes(r.irPara))}</a>` : "";
-  caixa.innerHTML = `<p>${esc(r.texto)}</p><p>${botoes}${ir}</p>`;
+  conversa.mensagens.push({ de: "voce", texto: rotulo ?? entrada }, { de: "lina", pose: poseDaLina(r, metrica), html });
+  const chat = $("#chat");
+  chat.innerHTML = desenharConversa();
+  chat.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function recalcular(dados) {
@@ -269,13 +284,15 @@ function ligarExtrato() {
     const prova = ev.target.closest("[data-prova]");
     if (prova) return mostrarConta(prova.dataset.prova);
     const pergunta = ev.target.closest("[data-pergunta]");
-    if (pergunta) return perguntar(pergunta.dataset.pergunta, true);
+    if (pergunta) return perguntar(pergunta.dataset.pergunta, true, pergunta.textContent.trim());
   };
   $("#extrato").addEventListener("click", cliques);
   $("#extrato").addEventListener("submit", (ev) => {
     if (ev.target.id !== "pergunta-livre") return;
     ev.preventDefault();
-    perguntar(ev.target.pergunta.value, false);
+    const texto = ev.target.pergunta.value;
+    ev.target.pergunta.value = "";
+    perguntar(texto, false);
   });
   const dialogo = $("#prova");
   dialogo.querySelector("[data-fechar]").addEventListener("click", () => dialogo.close());
@@ -288,6 +305,7 @@ function atualizar() {
   desenharControles();
   const perfil = extrato.perfis[estado.perfil];
   const mes = perfil.meses.find((m) => m.mes === estado.mes);
+  if (conversa.perfil !== perfil.perfil) conversa = { perfil: perfil.perfil, mensagens: [] };
   // Mantém abertas as seções recolhíveis que a pessoa abriu.
   const abertas = [...document.querySelectorAll("#extrato details[open]")].map((d) => d.id || d.querySelector("h2")?.textContent);
   $("#extrato").innerHTML = desenharMes(perfil, mes);

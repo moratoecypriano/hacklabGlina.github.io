@@ -76,7 +76,7 @@ function mesesCitados(t, meses) {
 export function interpretar(texto, perfil, outrosPerfis, selecionado, meses) {
   const t = normalizar(texto);
   if (!t) return { recusa: "Escreva uma pergunta ou escolha uma das opções." };
-  for (const r of RECUSAS) if (r.padrao.test(t)) return { recusa: r.texto };
+  for (const r of RECUSAS) if (r.padrao.test(t)) return { recusa: r.texto, tipo: "limite" };
   const outro = (outrosPerfis ?? []).find((p) => p.perfil !== perfil.perfil && new RegExp(`\\b${normalizar(p.nome.replace(/\s*\(.*\)$/, ""))}\\b`).test(t));
   if (outro) return { recusa: "Só respondo sobre o extrato que está aberto. Para ver outro investidor, escolha o nome dele no topo da página." };
 
@@ -191,7 +191,7 @@ export function responder(pedido, perfil, mesSelecionado) {
 
   const ranking = ["pior", "melhor", "mesesPerda"].includes(alvo.metrica);
   if (bloqueados.length && !ranking) {
-    return { recusa: `Não consigo responder: ${listar(bloqueados.map((m) => nomeDoMes(m.mes)))} não ${bloqueados.length > 1 ? "puderam" : "pôde"} ser calculado${bloqueados.length > 1 ? "s" : ""}, porque os dados não fecham. Veja o motivo no extrato desse mês.` };
+    return { tipo: "bloqueio", recusa: `Não consigo responder: ${listar(bloqueados.map((m) => nomeDoMes(m.mes)))} não ${bloqueados.length > 1 ? "puderam" : "pôde"} ser calculado${bloqueados.length > 1 ? "s" : ""}, porque os dados não fecham. Veja o motivo no extrato desse mês.` };
   }
   const avisoBloq = bloqueados.length ? ` Atenção: ${listar(bloqueados.map((m) => nomeDoMes(m.mes)))} não pôde ser calculado e ficou de fora.` : "";
 
@@ -261,4 +261,30 @@ export function responder(pedido, perfil, mesSelecionado) {
     default:
       return { recusa: "Não sei responder isso com os dados do extrato." };
   }
+}
+
+// ----------------------------------------------------------------- a Lina no chat
+
+/** Pose da Lina para cada tipo de resposta (arquivos em assets/lina/). */
+export const POSES = {
+  ola: "lina-ola",            // boas-vindas
+  saldo: "lina-cofrinho",     // quanto tem, quanto colocou ou retirou
+  aportes: "lina-cofrinho",
+  resgates: "lina-cofrinho",
+  fluxos: "lina-cofrinho",
+  resultado: "lina-explicando", // ganho, perda e rendimento
+  rendimento: "lina-explicando",
+  efeitos: "lina-comparando",   // fundo de um lado, câmbio do outro
+  custos: "lina-prancheta",     // contas e listas
+  pior: "lina-prancheta",
+  melhor: "lina-prancheta",
+  mesesPerda: "lina-prancheta",
+  limite: "lina-alerta",        // previsão, recomendação, imposto, comparações
+  bloqueio: "lina-alerta",      // mês cujos dados não fecham
+  naoSei: "lina-pensando",      // não entendeu ou fora do período
+};
+
+export function poseDaLina(resposta, metrica) {
+  if (resposta.recusa) return POSES[resposta.tipo] ?? POSES.naoSei;
+  return POSES[metrica] ?? "lina-explicando";
 }
