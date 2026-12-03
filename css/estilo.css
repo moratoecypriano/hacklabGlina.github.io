@@ -232,7 +232,8 @@ main { padding-bottom: 2rem; padding-top: 1.25rem; outline: none; }
 .secao-recolhivel { border-top: 1.5px solid var(--borda); padding-top: .4rem; }
 .secao-recolhivel > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; padding: .4rem 0; }
 .secao-recolhivel > summary::-webkit-details-marker { display: none; }
-.secao-recolhivel > summary::before { content: "▸"; color: var(--petroleo); width: 1rem; display: inline-block; transition: transform .15s; }
+.secao-recolhivel > summary::before { content: "▸"; color: var(--petroleo); width: 1rem; display: inline-block; }
+@media (prefers-reduced-motion: no-preference) { .secao-recolhivel > summary::before { transition: transform .15s; } }
 .secao-recolhivel[open] > summary::before { transform: rotate(90deg); }
 .secao-recolhivel > summary h2 { display: inline; margin: 0; }
 .secao-recolhivel .previa { color: var(--tinta-suave); font-size: .92rem; }
@@ -320,7 +321,3 @@ dialog#prova::backdrop { background: rgba(10, 30, 35, .45); }
   .escolhas { gap: .9rem; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .balao { animation: entra .35s ease-out; }
-  @keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-}

@@ -119,13 +119,13 @@ function desenharMes(perfil, mes) {
           ${conta.linhas.map((l) => linhaConta({ ...l, prova: provaDaLinha[l.tipo] })).join("")}
           ${linhaConta({ ...conta.total, prova: "resultado" }, `conta-total ${sentido(conta.total.valor)}`)}
         </div>
-        <aside class="lina" aria-label="O que a Lina diz">
+        <div class="lina" role="group" aria-label="O que a Lina diz">
           <img src="assets/lina/lina-rosto.webp" alt="" width="256" height="256">
           <div class="balao">
             <p class="quem">Lina</p>
             ${leitura.map((t) => `<p>${esc(t)}</p>`).join("")}
           </div>
-        </aside>
+        </div>
       </div>
     </section>
 

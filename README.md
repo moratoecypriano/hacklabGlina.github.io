@@ -85,7 +85,8 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 5. Primeira tela | Feita |
 | 6. Gráficos e tabela | Feita |
 | 7. Mostre a conta, perguntas e "Quebre o extrato" | Feita |
-| 8. Acessibilidade | Próxima |
+| 8. Acessibilidade | Feita |
+| 9. Teste com pessoas | Próxima ([roteiro](docs/teste-com-pessoas.md)) |
 | 9 e 10. Teste com pessoas e ajustes | A fazer |
 
 ## Estrutura
@@ -134,6 +135,15 @@ python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem va
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
 node --test                               # 52 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
 ```
+
+## Acessibilidade
+
+- Auditoria automática com [axe-core](https://github.com/dequelabs/axe-core) (regras WCAG 2.1 AA e boas práticas) em computador, celular de 390 px e 320 px, modo claro e escuro, com a janela de conta aberta, com uma pergunta recusada e no modo de teste: **nenhuma violação**.
+- Sem rolagem horizontal em 320 px nem com zoom de 200%.
+- Todo o extrato funciona só com o teclado; a janela da conta recebe o foco ao abrir e o devolve ao valor ao fechar (Esc).
+- Ganho e perda nunca dependem só da cor: há setas ▲▼ e as palavras "ganhou" e "perdeu". O par verde e vermelho foi validado para daltonismo.
+- Gráficos feitos com texto de verdade, e os 12 meses também aparecem em tabela com cabeçalhos para leitor de tela.
+- Sem animações automáticas; respeita a preferência por menos movimento.
 
 ## O que este extrato se recusa a fazer
 

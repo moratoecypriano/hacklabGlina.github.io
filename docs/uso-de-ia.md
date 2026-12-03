@@ -16,3 +16,4 @@ O extrato publicado não usa IA em tempo de execução: as frases saem de modelo
 | 03/12/2026 | Claude (Anthropic) | Escada de complexidade das carteiras (ideia da equipe): Carla com dois fundos em dólar, novo perfil Elias com fundo em reais; regeneração do gabarito e dos testes | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Nova diagramação pedida pela equipe: saldo primeiro, leitura da Lina ao lado da conta sem repetir números, custos simplificados, seções recolhíveis | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Etapa 7: mostre a conta, perguntas guiadas com recusa e seção Teste a prova; testes de interação no navegador | A preencher |
+| 03/12/2026 | Claude (Anthropic) | Etapa 8: auditoria de acessibilidade com axe-core e Playwright, correções e roteiro do teste com pessoas | A preencher |

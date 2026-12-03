@@ -126,7 +126,7 @@ export function panorama(perfil, mesAtual) {
   const tabela = `
     <details class="como-tabela">
       <summary>Ver os 12 meses em tabela</summary>
-      <div class="tabela-rolagem">
+      <div class="tabela-rolagem" tabindex="0" role="region" aria-label="Tabela dos 12 meses; role para os lados se precisar">
       <table>
         <caption>Resultado mês a mês de ${esc(perfil.nome)}, em reais</caption>
         <thead><tr><th scope="col">Mês</th><th scope="col">Saldo final</th><th scope="col">Colocou</th><th scope="col">Retirou</th><th scope="col">Resultado</th><th scope="col">Rendimento</th></tr></thead>
