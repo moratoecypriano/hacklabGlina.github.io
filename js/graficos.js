@@ -16,11 +16,11 @@ const pct = (x) => `${(x * 100).toFixed(4)}%`;
 export function cascata(mes, perfil) {
   const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
   const itens = [];
-  if (e.aportes) itens.push({ rotulo: "Você colocou", valor: e.aportes, tipo: "dinheiro", icone: "entrada" });
-  if (e.resgates) itens.push({ rotulo: "Você retirou", valor: -e.resgates, tipo: "dinheiro", icone: "saida" });
-  itens.push({ rotulo: perfil.carteira.length > 1 ? "Os fundos" : "A cota", valor: e.efeitoAtivo, tipo: "efeito" });
-  itens.push({ rotulo: nomeDoCambio(perfil.carteira).replace(/^o /, "O "), valor: e.efeitoCambio, tipo: "cambio", icone: "cambio" });
-  if (e.custos) itens.push({ rotulo: "Custos", valor: -e.custos, tipo: "efeito" });
+  if (e.aportes) itens.push({ rotulo: "Você colocou", valor: e.aportes, tipo: "dinheiro", icone: "entrada", prova: "aportes" });
+  if (e.resgates) itens.push({ rotulo: "Você retirou", valor: -e.resgates, tipo: "dinheiro", icone: "saida", prova: "resgates" });
+  itens.push({ rotulo: perfil.carteira.length > 1 ? "Os fundos" : "A cota", valor: e.efeitoAtivo, tipo: "efeito", prova: "efeitoAtivo" });
+  itens.push({ rotulo: nomeDoCambio(perfil.carteira).replace(/^o /, "O "), valor: e.efeitoCambio, tipo: "cambio", icone: "cambio", prova: "efeitoCambio" });
+  if (e.custos) itens.push({ rotulo: "Custos", valor: -e.custos, tipo: "efeito", prova: "custos" });
 
   let acum = 0;
   const barras = itens.map((it) => {
@@ -29,7 +29,7 @@ export function cascata(mes, perfil) {
     return { ...it, de, ate: acum };
   });
   const delta = e.saldoFinal - e.saldoInicial;
-  barras.push({ rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta, de: 0, ate: delta, tipo: "total" });
+  barras.push({ rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta, de: 0, ate: delta, tipo: "total", prova: "variacao" });
 
   const pontos = barras.flatMap((b) => [b.de, b.ate]).concat(0);
   const lo = Math.min(...pontos), hi = Math.max(...pontos);
@@ -48,7 +48,7 @@ export function cascata(mes, perfil) {
           <span class="barra ${sentido} ${b.tipo === "cambio" ? "listrada" : ""} ${b.tipo === "total" ? "total" : ""}"
             style="left:${pct(esquerda / 100)};width:${pct(largura / 100)}"></span>
         </span>
-        <span class="ponte-valor">${reaisComSinal(b.valor)}</span>
+        <button type="button" class="ponte-valor num-prova" data-prova="${b.prova}" aria-label="${esc(b.rotulo)}: ${reaisComSinal(b.valor)}. Mostrar a conta">${reaisComSinal(b.valor)}</button>
       </div>`;
   }).join("");
 

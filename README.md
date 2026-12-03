@@ -26,6 +26,9 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 - **Ponte do mês:** barras do que entrou, do que a cota e o câmbio mudaram e dos custos. O efeito do câmbio aparece listrado e com a etiqueta "só câmbio".
 - **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** quanto a cota variou na moeda dela, quanto a moeda variou frente ao real e o resultado em reais.
 - **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
+- **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos e as linhas dos arquivos de dados de onde ele veio. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia).
+- **Pergunte ao extrato:** perguntas comuns em botões e um campo livre. As respostas citam a origem. Previsões, recomendações, impostos, outros investidores e datas fora do período são recusados com o motivo. Não há IA em tempo de execução: as respostas saem de modelos fixos.
+- **Teste a prova:** três botões estragam os dados só na página. O extrato para de calcular o mês afetado, explica o motivo e aponta as linhas, em vez de mostrar um número errado.
 - **Ganho em verde, perda em vermelho**, sempre com ▲▼ e as palavras "ganhou" e "perdeu". O par de cores foi validado para daltonismo.
 
 ## Como cada mês é explicado
@@ -64,8 +67,8 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Gabarito comparado a um protótipo em frações exatas (terceiro caminho de cálculo) | Diferença máxima de R$ 0,0000005 |
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 60 meses de carteira e 132 meses por fundo | Bate ao centavo |
-| Cenários do "Quebre o extrato" recusam o cálculo e apontam as linhas (T6 a T8) | Testados no motor; botão na interface a fazer |
-| 45 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| Seção "Teste a prova": apagar uma linha, duplicar uma linha ou apagar um câmbio faz o extrato recusar o mês e apontar as linhas (T6 a T8) | Na página e nos testes |
+| 52 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -81,8 +84,8 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 4. Motor de cálculo e testes | Feita |
 | 5. Primeira tela | Feita |
 | 6. Gráficos e tabela | Feita |
-| 7. Mostre a conta, perguntas e "Quebre o extrato" | Próxima |
-| 8. Acessibilidade | A fazer |
+| 7. Mostre a conta, perguntas e "Quebre o extrato" | Feita |
+| 8. Acessibilidade | Próxima |
 | 9 e 10. Teste com pessoas e ajustes | A fazer |
 
 ## Estrutura
@@ -106,6 +109,8 @@ js/
   motor.js               Validações, decomposição, retorno e provas
   frases.js              Frases da Lina e conta armada, a partir de modelos fixos
   graficos.js            Ponte do mês, fundos e panorama dos 12 meses, em HTML acessível
+  provas.js              "Mostre a conta": fórmula com os valores e linhas de origem de cada número
+  perguntas.js           "Pergunte ao extrato": respostas por modelos fixos, com origem e recusa
   app.js                 Interface da página
 css/estilo.css           Estilo, com modo escuro
 tests/                   Testes automáticos (node --test)
@@ -127,7 +132,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 45 testes: motor, frases e gráficos (Node 20 ou mais recente, sem dependências)
+node --test                               # 52 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
 ```
 
 ## O que este extrato se recusa a fazer

@@ -41,6 +41,9 @@ function erro(codigo, detalhe, linhas = []) {
   return { codigo, mensagem: MENSAGENS[codigo], detalhe, linhas: unicos(linhas) };
 }
 
+const COTAS = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+const cotasBR = (q) => COTAS.format(Number(q.fixo(4)));
+
 const porDataEId = (a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 // ----------------------------------------------------------------- índices
@@ -232,9 +235,11 @@ function calcularMes(ctx, pid, periodo, validacao) {
     const qtd = Number(pos.qtd_movimentos);
     if (!h.eq(declaradas) || todos.length !== qtd) {
       const partes = [];
-      if (todos.length !== qtd) partes.push(`${todos.length} operação(ões) nos dados, ${qtd} declarada(s)`);
-      if (!h.eq(declaradas)) partes.push(`${h.fixo(4)} cotas pelas operações, ${declaradas.fixo(4)} declaradas`);
-      erros.push(erro("E07", `${at} em ${mes}: ${partes.join("; ")}.`, [pos.id, ...todos.map((m) => m.id)]));
+      const ops = (n) => `${n} ${n === 1 ? "operação" : "operações"}`;
+      if (todos.length !== qtd) partes.push(`os dados têm ${ops(todos.length)}, mas a posição declarada conta ${ops(qtd)}`);
+      if (!h.eq(declaradas)) partes.push(`pelas operações ficariam ${cotasBR(h)} cotas, e a posição declara ${cotasBR(declaradas)}`);
+      const nomeFundo = String(ctx.ativos.get(at)?.nome ?? at).replace(/\s*\(.*\)$/, "");
+      erros.push(erro("E07", `${nomeFundo}: ${partes.join("; ")}.`, [pos.id, ...todos.map((m) => m.id)]));
     }
     fundos.push({ ativo: at, moeda, pos, ant, p0, r0, p1, r1, movs: g.validos.filter((m) => txt(m.ativo) === at).sort(porDataEId) });
   }

@@ -35,9 +35,19 @@
   </nav>
 </header>
 
-<main id="extrato" tabindex="-1" aria-live="polite">
+<div id="aviso-teste" class="aviso-teste" role="status" hidden></div>
+
+<main id="extrato" tabindex="-1">
   <p class="carregando">Carregando o extrato…</p>
 </main>
+
+<dialog id="prova" aria-labelledby="prova-titulo">
+  <div class="prova-topo">
+    <h2 id="prova-titulo">A conta</h2>
+    <button type="button" class="fechar" data-fechar aria-label="Fechar">×</button>
+  </div>
+  <div id="prova-corpo"></div>
+</dialog>
 
 <footer class="rodape">
   <p>Tudo aqui é fictício: pessoas, fundos, preços e câmbio. Nada nesta página é recomendação de investimento ou promessa de retorno.</p>

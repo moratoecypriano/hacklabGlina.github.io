@@ -1,15 +1,21 @@
 // Interface do Conta Aberta: lê os dados, roda o motor e desenha o extrato do mês.
 
-import { carregarDados } from "./dados.js";
+import { carregarDados, aplicarCenario } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
 import {
   leituraDaLina, contaArmada, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
+import { explicar, indexarLinhas, origem } from "./provas.js";
+import { PERGUNTAS, interpretar, responder } from "./perguntas.js";
 
 const PADRAO = { perfil: "P1", mes: "2026-07" }; // abre no caso que melhor mostra o problema
 const estado = { ...PADRAO };
 let extrato = null;
+let dadosOriginais = null;
+let dadosAtuais = null;
+let indice = null;
+let cenarioAtivo = null;
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -78,10 +84,11 @@ function desenharMes(perfil, mes) {
   const estrangeiro = saldoEstrangeiro(mes);
   const resultado = centavos(mes.exibido.resultado);
 
+  const provaDaLinha = { saldo: "variacao", entrada: "aportes", saida: "resgates" };
   const linhaConta = (l, extra = "") => `
     <div class="conta-linha ${extra}">
       <span class="rotulo">${l.tipo === "entrada" || l.tipo === "saida" ? ICONES[l.tipo] : ""}${esc(l.rotulo)}</span>
-      <span class="valor">${reaisComSinal(l.valor)}</span>
+      <button type="button" class="valor num-prova" data-prova="${l.prova}" aria-label="${esc(l.rotulo)}: ${reaisComSinal(l.valor)}. Mostrar a conta">${reaisComSinal(l.valor)}</button>
       ${l.nota ? `<span class="nota">${esc(l.nota)}</span>` : ""}
     </div>`;
 
@@ -99,17 +106,18 @@ function desenharMes(perfil, mes) {
   return `
     <section class="bloco" aria-labelledby="t-quanto">
       <h2 id="t-quanto">Quanto você tem</h2>
-      <p class="saldo-valor">${reais(centavos(mes.exibido.saldoFinal))}</p>
+      <p class="saldo-valor"><button type="button" class="num-prova" data-prova="saldoFinal" aria-label="Saldo: ${reais(centavos(mes.exibido.saldoFinal))}. Mostrar a conta">${reais(centavos(mes.exibido.saldoFinal))}</button></p>
       <p class="saldo-resultado ${sentido(resultado)}">${ganhouPerdeu}</p>
       <p class="saldo-extra">em ${dataCurta(mes.fechamento)}${estrangeiro ? `, o mesmo que ${esc(estrangeiro)}` : ""}</p>
+      <p class="dica">Toque em qualquer valor para ver a conta e de onde ele veio.</p>
     </section>
 
     <section class="bloco" aria-labelledby="t-mudou">
       <h2 id="t-mudou">O que mudou</h2>
       <div class="mudou-grade">
         <div class="conta">
-          ${conta.linhas.map((l) => linhaConta(l)).join("")}
-          ${linhaConta(conta.total, `conta-total ${sentido(conta.total.valor)}`)}
+          ${conta.linhas.map((l) => linhaConta({ ...l, prova: provaDaLinha[l.tipo] })).join("")}
+          ${linhaConta({ ...conta.total, prova: "resultado" }, `conta-total ${sentido(conta.total.valor)}`)}
         </div>
         <aside class="lina" aria-label="O que a Lina diz">
           <img src="assets/lina/lina-rosto.webp" alt="" width="256" height="256">
@@ -133,12 +141,42 @@ function desenharMes(perfil, mes) {
       </details>
     </section>
 
+    ${desenharPerguntas()}
+
     <details class="bloco secao-recolhivel">
       <summary><h2>${perfil.carteira.length > 1 ? "Cada fundo no mês" : "O fundo no mês"}</h2><span class="previa">${esc(previaFundos(perfil))}</span></summary>
       ${fundos(mes, perfil)}
     </details>
 
-    ${desenharPanorama(perfil)}`;
+    ${desenharPanorama(perfil)}
+    ${desenharQuebra()}`;
+}
+
+function desenharPerguntas() {
+  return `
+    <details class="bloco secao-recolhivel" id="perguntas">
+      <summary><h2>Pergunte ao extrato</h2><span class="previa">respostas só com os seus dados, e a origem de cada uma</span></summary>
+      <div class="perguntas-lista">
+        ${PERGUNTAS.map((q) => `<button type="button" class="pergunta" data-pergunta="${q.id}">${esc(q.texto)}</button>`).join("")}
+      </div>
+      <form class="pergunta-livre" id="pergunta-livre">
+        <label for="pergunta-texto">Ou escreva a sua pergunta</label>
+        <div><input id="pergunta-texto" name="pergunta" type="text" autocomplete="off" placeholder="Ex.: quanto paguei de taxa este mês?"><button type="submit">Perguntar</button></div>
+      </form>
+      <div class="resposta" id="resposta" aria-live="polite"></div>
+    </details>`;
+}
+
+function desenharQuebra() {
+  const botoes = dadosOriginais.cenarios.map((c) => `
+    <button type="button" class="quebra" data-quebra="${esc(c.id)}" aria-pressed="${cenarioAtivo?.id === c.id}">${esc(c.titulo)}</button>`).join("");
+  return `
+    <details class="bloco secao-recolhivel" id="teste">
+      <summary><h2>Teste a prova</h2><span class="previa">estrague os dados e veja o extrato recusar</span></summary>
+      <p>Cada botão altera os dados só nesta página, sem mexer nos arquivos. O extrato deve parar de calcular o mês afetado e dizer por quê, em vez de mostrar um número errado.</p>
+      <ul class="quebra-lista">${dadosOriginais.cenarios.map((c) => `<li><strong>${esc(c.titulo)}:</strong> ${esc(c.explicacao)}</li>`).join("")}</ul>
+      <div class="quebra-botoes">${botoes}${cenarioAtivo ? '<button type="button" class="restaurar" data-restaurar>Restaurar os dados</button>' : ""}</div>
+    </details>`;
 }
 
 function previaFundos(perfil) {
@@ -181,13 +219,106 @@ function desenharBloqueado(perfil, mes) {
           ${mes.erros.map((e) => `
             <li>${esc(e.mensagem)}
               <span class="detalhe">${esc(datasLegiveis(e.detalhe))}</span>
-              ${e.linhas.length ? `<span class="linhas-envolvidas">Linhas envolvidas: ${e.linhas.map(esc).join(", ")}</span>` : ""}
+              ${e.linhas.length ? `<span class="linhas-envolvidas">Linhas envolvidas:</span>${listaOrigem(e.linhas)}` : ""}
             </li>`).join("")}
         </ul>
         ${declarado}
       </div>
     </section>
-    ${desenharPanorama(perfil)}`;
+    ${desenharPanorama(perfil)}
+    ${desenharQuebra()}`;
+}
+
+function listaOrigem(ids) {
+  return `<ul class="origem">${origem(ids, indice).map((l) => `
+    <li><code>${esc(l.id)}</code> <span>${esc(l.texto)}</span>${l.arquivo ? ` <a href="data/${esc(l.arquivo)}" target="_blank" rel="noopener">${esc(l.arquivo)}</a>` : ""}</li>`).join("")}</ul>`;
+}
+
+// ------------------------------------------------------------------ mostre a conta
+function mostrarConta(chave) {
+  const perfil = extrato.perfis[estado.perfil];
+  const mes = perfil.meses.find((m) => m.mes === estado.mes);
+  if (mes.status !== "ok") return;
+  const ex = explicar(chave, mes, perfil, indice);
+  const dialogo = $("#prova");
+  dialogo.querySelector("#prova-titulo").textContent = ex.titulo;
+  dialogo.querySelector("#prova-corpo").innerHTML = `
+    <p class="prova-resumo">${esc(ex.resumo)}</p>
+    <ul class="prova-contas">${ex.contas.map((c) => `<li${c.startsWith("·") ? ' class="sub"' : ""}>${esc(c.replace(/^· /, ""))}</li>`).join("")}</ul>
+    <h3>De onde vêm os números</h3>
+    ${listaOrigem(ex.ids)}`;
+  dialogo.showModal();
+}
+
+// ------------------------------------------------------------------ perguntas
+function perguntar(entrada, ehId) {
+  const perfil = extrato.perfis[estado.perfil];
+  const mes = perfil.meses.find((m) => m.mes === estado.mes);
+  const alvo = ehId ? { id: entrada } : interpretar(entrada, perfil, Object.values(extrato.perfis));
+  const r = alvo.recusa ? alvo : responder(alvo.id, perfil, mes);
+  const caixa = $("#resposta");
+  if (r.recusa) {
+    caixa.innerHTML = `<div class="resposta-recusa"><p><strong>Não sei responder.</strong> ${esc(r.recusa)}</p>
+      <p class="dica">Posso responder: ${PERGUNTAS.map((q) => esc(q.texto.replace(/\?$/, "").toLowerCase())).join("; ")}.</p></div>`;
+    return;
+  }
+  const botoes = (r.provas ?? []).map((k) => `<button type="button" class="link" data-prova="${k}">Ver a conta${r.provas.length > 1 ? ` (${{ efeitoAtivo: "fundo", efeitoCambio: "câmbio", aportes: "colocou", resgates: "retirou" }[k] ?? k})` : ""}</button>`).join(" ");
+  const ir = r.irPara ? ` <a href="#${estado.perfil}-${r.irPara}">Abrir ${esc(nomeDoMes(r.irPara))}</a>` : "";
+  caixa.innerHTML = `<p>${esc(r.texto)}</p><p>${botoes}${ir}</p>
+    ${r.ids?.length ? `<details class="recolhivel-pequeno"><summary>Origem da resposta (${r.ids.length} linha${r.ids.length > 1 ? "s" : ""})</summary>${listaOrigem(r.ids)}</details>` : ""}`;
+}
+
+// ------------------------------------------------------------------ quebre o extrato
+function recalcular(dados) {
+  dadosAtuais = dados;
+  extrato = calcularExtrato(dados);
+  indice = indexarLinhas(dados);
+}
+
+function quebrar(id) {
+  const c = dadosOriginais.cenarios.find((x) => x.id === id);
+  recalcular(aplicarCenario(dadosOriginais, c));
+  cenarioAtivo = c;
+  if (c.perfil !== "*") estado.perfil = c.perfil;
+  estado.mes = c.mes;
+  atualizar();
+  $("#aviso-teste").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function restaurar() {
+  recalcular(dadosOriginais);
+  cenarioAtivo = null;
+  atualizar();
+}
+
+function desenharAviso() {
+  const aviso = $("#aviso-teste");
+  if (!cenarioAtivo) { aviso.hidden = true; aviso.innerHTML = ""; return; }
+  aviso.hidden = false;
+  aviso.innerHTML = `<p><strong>Modo de teste: ${esc(cenarioAtivo.titulo.toLowerCase())}.</strong> ${esc(cenarioAtivo.explicacao)} Os arquivos de dados não foram alterados.</p>
+    <button type="button" class="restaurar" data-restaurar>Restaurar os dados</button>`;
+}
+
+function ligarExtrato() {
+  const cliques = (ev) => {
+    const prova = ev.target.closest("[data-prova]");
+    if (prova) return mostrarConta(prova.dataset.prova);
+    const pergunta = ev.target.closest("[data-pergunta]");
+    if (pergunta) return perguntar(pergunta.dataset.pergunta, true);
+    const q = ev.target.closest("[data-quebra]");
+    if (q) return quebrar(q.dataset.quebra);
+    if (ev.target.closest("[data-restaurar]")) return restaurar();
+  };
+  $("#extrato").addEventListener("click", cliques);
+  $("#aviso-teste").addEventListener("click", cliques);
+  $("#extrato").addEventListener("submit", (ev) => {
+    if (ev.target.id !== "pergunta-livre") return;
+    ev.preventDefault();
+    perguntar(ev.target.pergunta.value, false);
+  });
+  const dialogo = $("#prova");
+  dialogo.querySelector("[data-fechar]").addEventListener("click", () => dialogo.close());
+  dialogo.addEventListener("click", (ev) => { if (ev.target === dialogo) dialogo.close(); });
 }
 
 // ------------------------------------------------------------------ ciclo
@@ -196,7 +327,13 @@ function atualizar() {
   desenharControles();
   const perfil = extrato.perfis[estado.perfil];
   const mes = perfil.meses.find((m) => m.mes === estado.mes);
+  // Mantém abertas as seções recolhíveis que a pessoa abriu.
+  const abertas = [...document.querySelectorAll("#extrato details[open]")].map((d) => d.id || d.querySelector("h2")?.textContent);
   $("#extrato").innerHTML = desenharMes(perfil, mes);
+  for (const d of document.querySelectorAll("#extrato details")) {
+    if (abertas.includes(d.id || d.querySelector("h2")?.textContent)) d.open = true;
+  }
+  desenharAviso();
 }
 
 async function iniciar() {
@@ -206,13 +343,15 @@ async function iniciar() {
       if (!r.ok) throw new Error(`não consegui ler data/${nome} (${r.status})`);
       return r.text();
     });
-    extrato = calcularExtrato(dados);
+    dadosOriginais = dados;
+    recalcular(dados);
   } catch (e) {
     $("#extrato").innerHTML = `<p class="falha">Não foi possível carregar os dados do extrato: ${esc(e.message)}. Recarregue a página para tentar de novo.</p>`;
     return;
   }
   lerEndereco();
   ligarControles();
+  ligarExtrato();
   atualizar();
 }
 
