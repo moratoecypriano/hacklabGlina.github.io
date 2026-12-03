@@ -89,8 +89,9 @@ Os valores usam preço e câmbio de referência. Com um único fundo, a fórmula
 | Código | Verificação que falha | Efeito |
 | --- | --- | --- |
 | E01 | Id repetido | Bloqueia o mês |
-| E02 | Campo obrigatório vazio ou em formato inválido | Bloqueia o mês |
-| E03 | Tipo, perfil, fundo ou moeda desconhecidos; moeda diferente da do fundo; data fora do período ou em dia não útil | Bloqueia o mês |
+| E02 | Campo obrigatório vazio ou em formato inválido | Bloqueia o mês; com a data ilegível, bloqueia todos os meses do perfil |
+| E03 | Tipo, perfil, fundo ou moeda desconhecidos; moeda diferente da do fundo; fundo fora da carteira declarada; data em fim de semana | Bloqueia o mês |
+| E03 | Data fora do período do extrato | Aparece como aviso do perfil; a linha não entra em nenhum mês |
 | E04 | Cotas, preço ou câmbio não positivos; tarifa negativa; spread com sinal contrário à seção 3 | Bloqueia o mês |
 | E05 | Preço ou câmbio do movimento diferente de `precos.csv` ou `cambios.csv` na mesma data | Bloqueia o mês |
 | E06 | Posição fica negativa | Bloqueia o mês |
@@ -100,7 +101,9 @@ Os valores usam preço e câmbio de referência. Com um único fundo, a fórmula
 | E10 | Fechamento ao centavo fora da tolerância | Bloqueia o mês |
 | A01 | Duas linhas iguais em tudo menos o id, com o mês fechando | Calcula e avisa |
 
-Em um mês bloqueado, decomposição, resultado, retorno e frases mostram "não foi possível calcular", o código, o motivo em linguagem simples e as linhas envolvidas.
+Em um mês bloqueado, decomposição, resultado, retorno e frases mostram "não foi possível calcular", o código, o motivo em linguagem simples e as linhas envolvidas. O saldo final declarado só aparece se houver cotas, preço e câmbio de fechamento, com o selo "declarado, não conferido".
+
+Cada mês é calculado a partir das cotas declaradas na sua abertura (conferidas pela E08). Assim, um erro bloqueia só o mês em que está, e não os meses seguintes.
 
 ## 7. Frases e perguntas
 

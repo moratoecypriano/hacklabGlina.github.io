@@ -1,0 +1,27 @@
+name: testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Motor contra o gabarito e validações (T1 a T10, E01 a E10)
+        run: node --test
+
+      - name: Dados publicados são exatamente os que o gerador produz
+        run: |
+          python3 scripts/gerar_dados.py
+          git diff --exit-code -- data/

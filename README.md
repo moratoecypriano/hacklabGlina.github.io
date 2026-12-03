@@ -1,5 +1,7 @@
 # Extrato com prova
 
+[![testes](https://github.com/moratoecypriano/moratoecypriano.github.io/actions/workflows/testes.yml/badge.svg)](https://github.com/moratoecypriano/moratoecypriano.github.io/actions/workflows/testes.yml)
+
 **Hacklab Glina 2026 · Desafio 3: Extrato que qualquer um entende**
 
 Um extrato de investimento internacional que uma pessoa sem formação financeira entende em 30 segundos: quanto tem, o que mudou e por quê. Cada número abre a conta e as linhas de dados que o produziram. Quando falta um dado, o extrato não inventa: mostra "não foi possível calcular" e o motivo.
@@ -50,8 +52,11 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Planilha-gabarito com 4.120 fórmulas próprias, recalculada sem erros | Feita |
 | Gabarito comparado a um protótipo em frações exatas (terceiro caminho de cálculo) | Diferença máxima de R$ 0,0000005 |
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
-| Motor do site comparado ao gabarito (teste T9) | A fazer, com o motor |
-| Botão "Quebre o extrato": linha apagada, linha duplicada e câmbio ausente | A fazer, com a interface |
+| Motor do site comparado ao gabarito (teste T9): 48 meses de carteira e 72 meses por fundo | Bate ao centavo |
+| Cenários do "Quebre o extrato" recusam o cálculo e apontam as linhas (T6 a T8) | Testados no motor; botão na interface a fazer |
+| 33 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+
+Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
 A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não depende do código do site: todo resultado sai de fórmulas como `SUMIFS`, `INDEX/MATCH` e `EXP/LN`, que podem ser inspecionadas célula a célula.
 
@@ -62,8 +67,9 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 1. Estrutura do repositório | Feita |
 | 2. Dados fictícios | Feita |
 | 3. Gabarito independente | Feita |
-| 4. Motor de cálculo e testes | Próxima |
-| 5 a 8. Interface, gráfico, provas e acessibilidade | A fazer |
+| 4. Motor de cálculo e testes | Feita |
+| 5. Primeira tela | Próxima |
+| 6 a 8. Gráfico, provas e acessibilidade | A fazer |
 | 9 e 10. Teste com pessoas e ajustes | A fazer |
 
 ## Estrutura
@@ -81,6 +87,12 @@ data/                    Dados fictícios e dicionário das colunas
   gabarito-*.csv         Valores da planilha-gabarito, usados pelos testes
   dicionario.md          O que significa cada coluna
 gabarito/gabarito.xlsx   Planilha-gabarito com fórmulas
+js/
+  racional.js            Aritmética exata com frações (sem ponto flutuante)
+  dados.js               Leitura dos CSVs e cenários de quebra
+  motor.js               Validações, decomposição, retorno e provas
+tests/                   Testes automáticos (node --test)
+.github/workflows/       Testes no GitHub Actions a cada envio
 docs/
   regras-do-calculo.md   Convenções, fórmulas, validações e testes de aceitação
   uso-de-ia.md           Registro do uso de IA
@@ -98,6 +110,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
+node --test                               # 33 testes do motor (Node 20 ou mais recente, sem dependências)
 ```
 
 ## O que este extrato se recusa a fazer
