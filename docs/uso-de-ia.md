@@ -17,3 +17,4 @@ O extrato publicado não usa IA em tempo de execução: as frases saem de modelo
 | 03/12/2026 | Claude (Anthropic) | Nova diagramação pedida pela equipe: saldo primeiro, leitura da Lina ao lado da conta sem repetir números, custos simplificados, seções recolhíveis | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Etapa 7: mostre a conta, perguntas guiadas com recusa e seção Teste a prova; testes de interação no navegador | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Etapa 8: auditoria de acessibilidade com axe-core e Playwright, correções e roteiro do teste com pessoas | A preencher |
+| 03/12/2026 | Claude (Anthropic) | Assistente com períodos e base de 100 perguntas com teste (pedido da equipe); nova frase da Lina; correção do aviso vazio; links do repositório renomeado | A preencher |

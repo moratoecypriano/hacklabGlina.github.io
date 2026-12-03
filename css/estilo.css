@@ -304,6 +304,7 @@ dialog#prova::backdrop { background: rgba(10, 30, 35, .45); }
 .aviso-teste { max-width: 52rem; margin: 1rem auto 0; padding: .8rem 1rem; border: 2px solid var(--laranja); border-radius: var(--raio);
   background: var(--superficie); display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
 .aviso-teste p { margin: 0; flex: 1 1 20rem; }
+.aviso-teste[hidden] { display: none; }
 @media (max-width: 54rem) { .aviso-teste { margin-left: 1rem; margin-right: 1rem; } }
 
 @media (max-width: 44rem) {

@@ -51,24 +51,17 @@ test("mostre a conta: fundo em reais não mostra câmbio", async () => {
   assert.ok(!e.contas.some((l) => l.includes("Fundo Brasil")));
 });
 
-test("perguntas: reconhece as perguntas comuns", async () => {
+test("perguntas: os atalhos da página e algumas formas livres", async () => {
   const ex = calcularExtrato(await dadosReais());
-  const ana = ex.perfis.P1, todos = Object.values(ex.perfis);
-  const casos = {
-    "Quanto paguei de taxa?": "custos", "quanto o dolar influenciou": "cambio", "Quanto eu aportei": "fluxos",
-    "qual foi meu pior mes": "pior", "quanto rendi no ano?": "periodo", "ganhei dinheiro este mês?": "resultado", "quanto tenho hoje": "saldo",
-  };
-  for (const [t, id] of Object.entries(casos)) assert.equal(interpretar(t, ana, todos).id, id, t);
-  for (const q of PERGUNTAS) assert.equal(interpretar(q.texto, ana, todos).id, q.id, q.texto);
-});
-
-test("perguntas: recusa previsão, recomendação, imposto, outro investidor, outro ano e o que não sabe", async () => {
-  const ex = calcularExtrato(await dadosReais());
-  const ana = ex.perfis.P1, todos = Object.values(ex.perfis);
-  for (const t of ["O dólar vai subir?", "devo resgatar agora?", "Quanto vou pagar de imposto?", "e a Carla, quanto ganhou?",
-    "quanto rendi em 2024?", "qual a cor do céu?", "vale a pena aportar mais?"]) {
-    assert.ok(interpretar(t, ana, todos).recusa, t);
+  const ana = ex.perfis.P1, todos = Object.values(ex.perfis), meses = ana.meses.map((m) => m.mes);
+  const jul = ana.meses.find((m) => m.mes === "2026-07");
+  for (const q of PERGUNTAS) {
+    const r = responder(q.id, ana, jul);
+    assert.ok(r.texto && !r.recusa, q.texto);
   }
+  assert.equal(interpretar("quanto o dolar influenciou", ana, todos, "2026-07", meses).metrica, "efeitos");
+  assert.deepEqual(interpretar("quanto paguei de taxa nos últimos 5 meses?", ana, todos, "2026-07", meses).meses,
+    ["2026-03", "2026-04", "2026-05", "2026-06", "2026-07"]);
 });
 
 test("perguntas: respostas usam os números do motor e citam a origem", async () => {
@@ -78,8 +71,9 @@ test("perguntas: respostas usam os números do motor e citam a origem", async ()
   const r = responder("resultado", ana, jul);
   assert.match(limpa(r.texto), /perdeu R\$ 2\.622,75/);
   assert.ok(r.ids.length > 0 && r.provas.includes("resultado"));
-  const pior = responder("pior", ana, jul);
-  assert.equal(pior.irPara, "2026-07");
+  assert.equal(responder("pior", ana, jul).irPara, "2026-07");
+  const c = responder("custos", ana, jul);
+  assert.equal(limpa(c.texto), "Em julho de 2026, você pagou R$ 227,57: R$ 20,00 de tarifas e R$ 207,57 de diferença de câmbio nas operações.");
 });
 
 test("perguntas: com um mês quebrado, recusa o acumulado e avisa no pior mês", async () => {
@@ -87,7 +81,7 @@ test("perguntas: com um mês quebrado, recusa o acumulado e avisa no pior mês",
   const ex = calcularExtrato(aplicarCenario(dados, dados.cenarios[0]));
   const ana = ex.perfis.P1;
   const jul = ana.meses.find((m) => m.mes === "2026-07");
-  assert.ok(responder("periodo", ana, jul).recusa);
+  assert.ok(responder("resultado@todos", ana, jul).recusa);
   assert.ok(responder("resultado", ana, jul).recusa);
   assert.match(responder("pior", ana, ana.meses[0]).texto, /Atenção: julho de 2026 não pôde ser calculado/);
 });

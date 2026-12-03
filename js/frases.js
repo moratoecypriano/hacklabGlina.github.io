@@ -145,13 +145,14 @@ export function leituraDaLina(mes, perfil) {
   const candidatos = [
     { valor: e.efeitoAtivo, texto: e.efeitoAtivo > 0 ? (varios ? "a alta dos fundos" : "a alta da cota") : (varios ? "a queda dos fundos" : "a queda da cota") },
     { valor: e.efeitoCambio, texto: cambio === "o câmbio"
-      ? (e.efeitoCambio > 0 ? "o câmbio a seu favor" : "o câmbio contra você")
+      ? "o câmbio"
       : `${e.efeitoCambio > 0 ? "a alta" : "a queda"} ${cambio.replace(/^o /, "do ")}` },
     { valor: -e.custos, texto: "os custos" },
   ].filter((c) => c.valor !== 0);
   if (candidatos.length) {
     const maior = candidatos.reduce((a, b) => (Math.abs(b.valor) > Math.abs(a.valor) ? b : a));
-    frases.push(`O que mais pesou ${maior.texto === "os custos" ? "foram" : "foi"} ${maior.texto}.`);
+    const verbo = maior.texto === "os custos" ? "foram" : "foi";
+    frases.push(`${maiuscula(maior.texto)} ${verbo} o que mais ${maior.valor > 0 ? "ajudou" : "pesou contra você"}.`);
   }
   return frases;
 }

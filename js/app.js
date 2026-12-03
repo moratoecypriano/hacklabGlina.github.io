@@ -254,12 +254,12 @@ function mostrarConta(chave) {
 function perguntar(entrada, ehId) {
   const perfil = extrato.perfis[estado.perfil];
   const mes = perfil.meses.find((m) => m.mes === estado.mes);
-  const alvo = ehId ? { id: entrada } : interpretar(entrada, perfil, Object.values(extrato.perfis));
-  const r = alvo.recusa ? alvo : responder(alvo.id, perfil, mes);
+  const alvo = ehId ? entrada : interpretar(entrada, perfil, Object.values(extrato.perfis), estado.mes, perfil.meses.map((m) => m.mes));
+  const r = alvo.recusa ? alvo : responder(alvo, perfil, mes);
   const caixa = $("#resposta");
   if (r.recusa) {
     caixa.innerHTML = `<div class="resposta-recusa"><p><strong>Não sei responder.</strong> ${esc(r.recusa)}</p>
-      <p class="dica">Posso responder: ${PERGUNTAS.map((q) => esc(q.texto.replace(/\?$/, "").toLowerCase())).join("; ")}.</p></div>`;
+      <p class="dica">Pergunte sobre saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês, para um mês ou um período. Por exemplo: "quanto paguei de taxa nos últimos 5 meses?" ou "quanto ganhei entre março e junho?".</p></div>`;
     return;
   }
   const botoes = (r.provas ?? []).map((k) => `<button type="button" class="link" data-prova="${k}">Ver a conta${r.provas.length > 1 ? ` (${{ efeitoAtivo: "fundo", efeitoCambio: "câmbio", aportes: "colocou", resgates: "retirou" }[k] ?? k})` : ""}</button>`).join(" ");
