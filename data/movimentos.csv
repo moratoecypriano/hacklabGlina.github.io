@@ -1,0 +1,22 @@
+id,perfil,data,tipo,quantidade,preco_unitario,moeda,cambio_referencia,cambio_aplicado,tarifa_brl,descricao
+MOV-0001,P1,2025-11-07,aporte,18.1920,10.1063,USD,5.3314,5.3847,10.00,Aporte mensal de R$ 1.000
+MOV-0002,P1,2025-12-05,aporte,17.9833,10.3682,USD,5.2570,5.3096,10.00,Aporte mensal de R$ 1.000
+MOV-0003,P1,2025-12-12,taxa_em_cotas,0.0362,10.3842,USD,5.2810,5.2810,0.00,"Taxa de custódia semestral (0,10% das cotas)"
+MOV-0004,P2,2025-12-12,taxa_em_cotas,1.0000,10.3842,USD,5.2810,5.2810,0.00,"Taxa de custódia semestral (0,10% das cotas)"
+MOV-0005,P3,2025-12-12,taxa_em_cotas,2.0000,10.3842,USD,5.2810,5.2810,0.00,"Taxa de custódia semestral (0,10% das cotas)"
+MOV-0006,P1,2026-01-08,aporte,17.2162,10.5733,USD,5.3848,5.4386,10.00,Aporte mensal de R$ 1.000
+MOV-0007,P1,2026-02-06,aporte,17.2054,10.4120,USD,5.4716,5.5263,10.00,Aporte mensal de R$ 1.000
+MOV-0008,P1,2026-03-06,aporte,17.9229,9.7582,USD,5.6045,5.6605,10.00,Aporte mensal de R$ 1.000
+MOV-0009,P3,2026-03-17,resgate,400.0000,9.5887,USD,5.5210,5.4658,10.00,Resgate parcial de 400 cotas
+MOV-0010,P1,2026-04-08,aporte,19.0134,9.4601,USD,5.4495,5.5040,10.00,Aporte mensal de R$ 1.000
+MOV-0011,P1,2026-05-08,aporte,18.0567,9.9368,USD,5.4630,5.5176,10.00,Aporte mensal de R$ 1.000
+MOV-0012,P1,2026-06-08,aporte,18.1127,10.1956,USD,5.3078,5.3609,10.00,Aporte mensal de R$ 1.000
+MOV-0013,P1,2026-06-15,taxa_em_cotas,0.1437,10.1225,USD,5.2892,5.2892,0.00,"Taxa de custódia semestral (0,10% das cotas)"
+MOV-0014,P2,2026-06-15,taxa_em_cotas,0.9990,10.1225,USD,5.2892,5.2892,0.00,"Taxa de custódia semestral (0,10% das cotas)"
+MOV-0015,P3,2026-06-15,taxa_em_cotas,1.5980,10.1225,USD,5.2892,5.2892,0.00,"Taxa de custódia semestral (0,10% das cotas)"
+MOV-0016,P1,2026-07-07,aporte,18.6326,9.9215,USD,5.3023,5.3553,10.00,Aporte mensal de R$ 1.000
+MOV-0017,P1,2026-07-07,aporte,376.2284,9.9215,USD,5.3023,5.3553,10.00,Aporte extra de R$ 20.000 (bônus)
+MOV-0018,P1,2026-08-07,aporte,19.9363,9.2822,USD,5.2968,5.3498,10.00,Aporte mensal de R$ 1.000
+MOV-0019,P1,2026-09-08,aporte,18.8168,9.7112,USD,5.3641,5.4177,10.00,Aporte mensal de R$ 1.000
+MOV-0020,P3,2026-09-22,resgate,600.0000,9.7323,USD,5.5610,5.5054,10.00,Resgate parcial de 600 cotas
+MOV-0021,P1,2026-10-07,aporte,17.5330,9.8967,USD,5.6489,5.7054,10.00,Aporte mensal de R$ 1.000

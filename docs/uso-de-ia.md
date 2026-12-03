@@ -1,0 +1,11 @@
+# Registro de uso de IA
+
+Registro contínuo, base para a declaração exigida no item 9.2 (vii) do edital.
+
+| Data | Ferramenta | Para quê | Revisão humana |
+| --- | --- | --- | --- |
+| 28/11/2026 | Claude (Anthropic) | Leitura do edital e do desafio 3; levantamento de caminhos de solução | Escolha da trilha pela equipe |
+| 28/11/2026 | Claude (Anthropic) | Rascunho das regras do cálculo e conferência das fórmulas com script | Escolhas confirmadas pela equipe |
+| 03/12/2026 | Claude (Anthropic) | Estrutura do repositório, gerador de dados fictícios, dicionário, otimização das imagens da Lina | A preencher |
+
+O extrato publicado não usa IA em tempo de execução: as frases saem de modelos fixos preenchidos pelo motor de cálculo.

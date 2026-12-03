@@ -1,0 +1,32 @@
+[
+  {
+    "id": "Q1",
+    "titulo": "Apagar uma linha",
+    "acao": "remover_movimento",
+    "alvo": "MOV-0017",
+    "perfil": "P1",
+    "mes": "2026-07",
+    "erro_esperado": "E07",
+    "explicacao": "Some o aporte extra de julho. As cotas declaradas no fechamento deixam de bater com os movimentos."
+  },
+  {
+    "id": "Q2",
+    "titulo": "Duplicar uma linha",
+    "acao": "duplicar_movimento",
+    "alvo": "MOV-0009",
+    "perfil": "P3",
+    "mes": "2026-03",
+    "erro_esperado": "E01",
+    "explicacao": "O resgate de março aparece duas vezes com o mesmo id."
+  },
+  {
+    "id": "Q3",
+    "titulo": "Apagar o câmbio de fechamento",
+    "acao": "apagar_cambio",
+    "alvo": "COT-2026-08-31",
+    "perfil": "*",
+    "mes": "2026-08",
+    "erro_esperado": "E09",
+    "explicacao": "Sem o câmbio do último dia útil de agosto, não há como avaliar o saldo final em reais."
+  }
+]
