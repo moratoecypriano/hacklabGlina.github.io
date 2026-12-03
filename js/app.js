@@ -114,7 +114,7 @@ function desenharMes(perfil, mes) {
       <div class="conta">
         ${conta.linhas.map((l) => linhaConta(l)).join("")}
         ${conta.temMovimento ? linhaConta(conta.total, `conta-total ${classeTotal}`) : ""}
-        ${conta.temMovimento ? "" : `<p class="conta-sem-movimento">Você não colocou nem retirou dinheiro: a variação do saldo é o seu resultado do mês.</p>`}
+        ${conta.temMovimento ? "" : `<p class="conta-sem-movimento">Você não colocou nem retirou dinheiro. A variação do saldo é o seu resultado do mês.</p>`}
       </div>
     </section>
 
