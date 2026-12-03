@@ -83,7 +83,7 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 4. Motor de cálculo e testes | Feita |
 | 5. Primeira tela | Feita |
 | 6. Gráficos e tabela | Feita |
-| 7. Mostre a conta, perguntas e "Quebre o extrato" | Feita |
+| 7. Mostre a conta e perguntas ao extrato | Feita |
 | 8. Acessibilidade | Feita |
 | 9. Teste com pessoas | Próxima ([roteiro](docs/teste-com-pessoas.md)) |
 | 9 e 10. Teste com pessoas e ajustes | A fazer |
@@ -99,7 +99,7 @@ data/                    Dados fictícios e dicionário das colunas
   cambios.csv            Dólar e euro em cada dia útil
   movimentos.csv         Aportes, resgates e taxas em cotas
   posicoes.csv           Cotas declaradas em cada fechamento
-  cenarios-quebra.json   Alterações do botão "Quebre o extrato"
+  cenarios-quebra.json   Dados quebrados de propósito, usados nos testes T6 a T8
   gabarito-*.csv         Valores da planilha-gabarito, usados pelos testes
   dicionario.md          O que significa cada coluna
 gabarito/gabarito.xlsx   Planilha-gabarito com fórmulas
