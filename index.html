@@ -5,22 +5,43 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Extrato com prova</title>
 <meta name="description" content="Extrato de investimento fictício que qualquer pessoa entende em 30 segundos, com a prova de cada número. Hacklab Glina 2026, desafio 3.">
-<style>
-  :root { --fundo:#f7f5f0; --texto:#1d2a2e; --suave:#4f5d61; --destaque:#1f5f6b; }
-  @media (prefers-color-scheme: dark) { :root { --fundo:#14191b; --texto:#eef2f3; --suave:#b5c0c3; --destaque:#7cc3cf; } }
-  body { margin:0; background:var(--fundo); color:var(--texto); font:1.0625rem/1.55 system-ui, sans-serif; }
-  main { max-width:36rem; margin:0 auto; padding:3rem 1rem; text-align:center; }
-  img { width:10rem; height:auto; }
-  h1 { color:var(--destaque); margin:.5rem 0; }
-  p { color:var(--suave); }
-</style>
+<meta name="theme-color" content="#1f5f6b">
+<link rel="icon" href="assets/lina/lina-rosto.webp" type="image/webp">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
-<main>
-  <img src="assets/lina/lina-ola.webp" alt="Lina acenando" width="400" height="600">
-  <h1>Extrato com prova</h1>
-  <p>Em construção para o Hacklab Glina 2026. Em breve: seu mês de investimento explicado em 30 segundos, com a prova de cada número.</p>
-  <p><small>Dados e investidores fictícios. Não é recomendação de investimento.</small></p>
+<a class="pular" href="#extrato">Ir para o extrato</a>
+
+<header class="topo">
+  <div class="marca">
+    <h1>Extrato com prova</h1>
+    <p>Seu mês de investimento, explicado pela Lina. Dados fictícios.</p>
+  </div>
+
+  <nav class="escolhas" aria-label="Escolha o investidor e o mês">
+    <fieldset class="perfis">
+      <legend>Investidor</legend>
+      <div id="perfis" class="perfis-lista"></div>
+    </fieldset>
+    <div class="mes">
+      <label for="mes">Mês</label>
+      <div class="mes-controle">
+        <button type="button" id="mes-anterior" aria-label="Mês anterior">‹</button>
+        <select id="mes"></select>
+        <button type="button" id="mes-seguinte" aria-label="Mês seguinte">›</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="extrato" tabindex="-1" aria-live="polite">
+  <p class="carregando">Carregando o extrato…</p>
 </main>
+
+<footer class="rodape">
+  <p>Tudo aqui é fictício: pessoas, fundos, preços e câmbio. Nada nesta página é recomendação de investimento ou promessa de retorno.</p>
+  <p>Hacklab Glina 2026, desafio 3. <a href="https://github.com/moratoecypriano/moratoecypriano.github.io">Código, dados e regras do cálculo</a>.</p>
+</footer>
 </body>
 </html>

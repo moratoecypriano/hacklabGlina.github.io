@@ -1,0 +1,51 @@
+// As frases da Lina: perdas ditas como perdas, partes zeradas omitidas, aporte nunca tratado como ganho.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { calcularExtrato } from "../js/motor.js";
+import { frasesDoMes, contaArmada, causas } from "../js/frases.js";
+import { dadosReais } from "./util.mjs";
+
+const extrato = async () => calcularExtrato(await dadosReais());
+const achar = (ex, p, m) => ex.perfis[p].meses.find((x) => x.mes === m);
+const limpo = (f) => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v.replace(/\u00a0/g, " ")]));
+
+test("Ana em julho: o saldo sobe, mas a frase diz que ela perdeu", async () => {
+  const ex = await extrato();
+  const f = limpo(frasesDoMes(achar(ex, "P1", "2026-07"), ex.perfis.P1));
+  assert.match(f.quanto, /^Você terminou julho de 2026 com R\$ 26\.123,99 \(US\$ [\d.]+,\d{2}\)\.$/);
+  assert.equal(f.mudou, "O saldo subiu R$ 18.377,25. Você colocou R$ 21.000,00 e perdeu R$ 2.622,75.");
+  assert.equal(f.porque, "A cota atrapalhou em R$ 2.282,94, o dólar atrapalhou em R$ 112,24 e os custos foram R$ 227,57.");
+});
+
+test("conta armada fecha: variação do saldo − aportes + resgates = resultado", async () => {
+  const ex = await extrato();
+  for (const p of Object.values(ex.perfis)) {
+    for (const m of p.meses) {
+      const c = contaArmada(m);
+      assert.equal(c.linhas.reduce((s, l) => s + l.valor, 0), c.total.valor, `${p.perfil} ${m.mes}`);
+      const porque = causas(m, p).reduce((s, x) => s + x.valor, 0);
+      assert.equal(porque, c.total.valor, `${p.perfil} ${m.mes}: por quê`);
+    }
+  }
+});
+
+test("Bruno sem custos e sem movimento: nada de partes zeradas na frase", async () => {
+  const ex = await extrato();
+  const f = limpo(frasesDoMes(achar(ex, "P2", "2026-01"), ex.perfis.P2));
+  assert.doesNotMatch(f.mudou, /colocou|retirou/);
+  assert.doesNotMatch(f.porque, /custos/);
+  assert.equal(contaArmada(achar(ex, "P2", "2026-01")).temMovimento, false);
+});
+
+test("Carla em março: resgate aparece como retirada, não como perda", async () => {
+  const ex = await extrato();
+  const f = limpo(frasesDoMes(achar(ex, "P3", "2026-03"), ex.perfis.P3));
+  assert.equal(f.mudou, "O saldo caiu R$ 30.763,50. Você retirou R$ 21.191,62 e perdeu R$ 9.571,88.");
+});
+
+test("Dora: carteira com duas moedas fala em fundos e câmbio, no plural", async () => {
+  const ex = await extrato();
+  const f = limpo(frasesDoMes(achar(ex, "P4", "2026-07"), ex.perfis.P4));
+  assert.match(f.quanto, /US\$ .+ e € /);
+  assert.match(f.porque, /^Os fundos (ajudaram|atrapalharam) .+o câmbio/);
+});

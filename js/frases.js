@@ -1,0 +1,114 @@
+// Frases do extrato, a partir de modelos fixos (regra 7). Nada é gerado por IA em tempo de execução.
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
+  "outubro", "novembro", "dezembro"];
+
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const MOEDA = {
+  USD: new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD" }),
+  EUR: new Intl.NumberFormat("pt-BR", { style: "currency", currency: "EUR" }),
+};
+const PCT = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const MENOS = "−";
+
+/** Valores exibidos chegam como texto com 2 casas ("-2622.75"); contas em centavos inteiros. */
+export const centavos = (s) => Math.round(Number(s) * 100);
+
+/** "R$ 2.622,75", sempre sem sinal: o sentido vai na palavra (subiu, perdeu…). */
+const junto = (s) => s.replace(/\s/g, "\u00a0"); // espaço inseparável: "R$" nunca fica longe do número
+export const reais = (c) => junto(BRL.format(Math.abs(c) / 100));
+
+/** "+ R$ 18.377,25" ou "− R$ 21.000,00". */
+export const reaisComSinal = (c) => `${c < 0 ? MENOS : "+"}\u00a0${reais(c)}`;
+
+export const emMoeda = (valor, moeda) => junto(MOEDA[moeda].format(valor));
+
+export const percentual = (q) => {
+  const v = q.num() * 100;
+  return `${v < 0 ? MENOS : v > 0 ? "+" : ""}${PCT.format(Math.abs(v))}%`;
+};
+
+export const nomeDoMes = (mes) => {
+  const [a, m] = mes.split("-");
+  return `${MESES[Number(m) - 1]} de ${a}`;
+};
+
+export const dataCurta = (iso) => {
+  const [a, m, d] = iso.split("-");
+  return `${d}/${m}/${a}`;
+};
+
+/** Como chamar o câmbio para quem lê: "o dólar", "o euro" ou "o câmbio" (carteira com as duas moedas). */
+export function nomeDoCambio(carteira) {
+  const moedas = new Set(carteira.map((a) => a.moeda));
+  if (moedas.size > 1) return "o câmbio";
+  return moedas.has("EUR") ? "o euro" : "o dólar";
+}
+
+const nomeDosFundos = (carteira) => (carteira.length > 1 ? "os fundos" : "a cota");
+
+function listar(partes) {
+  if (partes.length <= 1) return partes.join("");
+  return `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}`;
+}
+
+/** Saldo em moeda estrangeira: "US$ 4.926,57" ou "US$ 120.000,00 e € 25.000,00". */
+export function saldoEstrangeiro(mes) {
+  return listar(["USD", "EUR"].filter((m) => mes.saldoMoeda[m] && !mes.saldoMoeda[m].ehZero())
+    .map((m) => emMoeda(mes.saldoMoeda[m].num(), m)));
+}
+
+/** As três frases da Lina para um mês calculado. */
+export function frasesDoMes(mes, perfil) {
+  const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
+  const nome = nomeDoMes(mes.mes);
+  const estrangeiro = saldoEstrangeiro(mes);
+
+  const quanto = `Você terminou ${nome} com ${reais(e.saldoFinal)}${estrangeiro ? ` (${estrangeiro})` : ""}.`;
+
+  const delta = e.saldoFinal - e.saldoInicial;
+  const variacao = delta === 0 ? "O saldo não mudou." : `O saldo ${delta > 0 ? "subiu" : "caiu"} ${reais(delta)}.`;
+  const acoes = [];
+  if (e.aportes) acoes.push(`colocou ${reais(e.aportes)}`);
+  if (e.resgates) acoes.push(`retirou ${reais(e.resgates)}`);
+  const resultado = e.resultado === 0 ? "não ganhou nem perdeu"
+    : `${e.resultado > 0 ? "ganhou" : "perdeu"} ${reais(e.resultado)}`;
+  const mudou = `${variacao} Você ${listar([...acoes, resultado])}.`;
+
+  const causas = [];
+  if (e.efeitoAtivo) causas.push(`${nomeDosFundos(perfil.carteira)} ${e.efeitoAtivo > 0 ? "ajudou" : "atrapalhou"} em ${reais(e.efeitoAtivo)}`);
+  if (e.efeitoCambio) causas.push(`${nomeDoCambio(perfil.carteira)} ${e.efeitoCambio > 0 ? "ajudou" : "atrapalhou"} em ${reais(e.efeitoCambio)}`);
+  if (e.custos) causas.push(`os custos foram ${reais(e.custos)}`);
+  const porque = causas.length ? `${maiuscula(listar(causas))}.` : "Nada mudou no valor dos fundos nem houve custos.";
+  // "os fundos ajudou" -> concordância no plural
+  return { quanto, mudou, porque: porque.replace(/^Os fundos (ajudou|atrapalhou)/, (_, v) => `Os fundos ${v === "ajudou" ? "ajudaram" : "atrapalharam"}`) };
+}
+
+const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Linhas da conta armada: variação do saldo − aportes + resgates = resultado. */
+export function contaArmada(mes) {
+  const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
+  const delta = e.saldoFinal - e.saldoInicial;
+  const linhas = [{ rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta }];
+  if (e.aportes) linhas.push({ rotulo: "Você colocou", valor: -e.aportes, nota: "dinheiro seu, não é ganho" });
+  if (e.resgates) linhas.push({ rotulo: "Você retirou", valor: e.resgates, nota: "dinheiro seu, não é perda" });
+  const total = {
+    rotulo: e.resultado > 0 ? "Você ganhou" : e.resultado < 0 ? "Você perdeu" : "Você não ganhou nem perdeu",
+    valor: e.resultado,
+  };
+  return { linhas, total, temMovimento: Boolean(e.aportes || e.resgates) };
+}
+
+/** Itens do "por quê", na ordem da identidade: fundos, câmbio, custos. */
+export function causas(mes, perfil) {
+  const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
+  return [
+    { chave: "efeitoAtivo", rotulo: perfil.carteira.length > 1 ? "Variação dos fundos" : "Variação da cota", valor: e.efeitoAtivo,
+      explica: perfil.carteira.length > 1 ? "Quanto os fundos subiram ou caíram na moeda de cada um." : "Quanto o fundo subiu ou caiu na moeda dele." },
+    { chave: "efeitoCambio", rotulo: `Variação ${nomeDoCambio(perfil.carteira).replace(/^o /, "do ")}`, valor: e.efeitoCambio,
+      explica: "Quanto a moeda estrangeira subiu ou caiu em relação ao real." },
+    { chave: "custos", rotulo: "Custos", valor: -e.custos, semEfeito: true,
+      explica: "Tarifas, diferença de câmbio na compra ou venda e taxa de custódia." },
+  ];
+}

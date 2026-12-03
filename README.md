@@ -6,7 +6,7 @@
 
 Um extrato de investimento internacional que uma pessoa sem formação financeira entende em 30 segundos: quanto tem, o que mudou e por quê. Cada número abre a conta e as linhas de dados que o produziram. Quando falta um dado, o extrato não inventa: mostra "não foi possível calcular" e o motivo.
 
-**Demo:** https://moratoecypriano.github.io (em construção)
+**Demo:** https://moratoecypriano.github.io (abre no julho da Ana; cada perfil e mês tem endereço próprio, como `#P4-2026-07`)
 
 > Todos os dados, pessoas, fundos e valores são **fictícios**. O projeto não faz recomendação de investimento nem promete retorno.
 
@@ -54,7 +54,7 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 48 meses de carteira e 72 meses por fundo | Bate ao centavo |
 | Cenários do "Quebre o extrato" recusam o cálculo e apontam as linhas (T6 a T8) | Testados no motor; botão na interface a fazer |
-| 33 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| 38 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -68,8 +68,9 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 2. Dados fictícios | Feita |
 | 3. Gabarito independente | Feita |
 | 4. Motor de cálculo e testes | Feita |
-| 5. Primeira tela | Próxima |
-| 6 a 8. Gráfico, provas e acessibilidade | A fazer |
+| 5. Primeira tela | Feita |
+| 6. Gráfico e tabela | Próxima |
+| 7 e 8. Provas, perguntas e acessibilidade | A fazer |
 | 9 e 10. Teste com pessoas e ajustes | A fazer |
 
 ## Estrutura
@@ -91,6 +92,9 @@ js/
   racional.js            Aritmética exata com frações (sem ponto flutuante)
   dados.js               Leitura dos CSVs e cenários de quebra
   motor.js               Validações, decomposição, retorno e provas
+  frases.js              Frases da Lina e conta armada, a partir de modelos fixos
+  app.js                 Interface da página
+css/estilo.css           Estilo, com modo escuro
 tests/                   Testes automáticos (node --test)
 .github/workflows/       Testes no GitHub Actions a cada envio
 docs/
@@ -110,7 +114,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 33 testes do motor (Node 20 ou mais recente, sem dependências)
+node --test                               # 38 testes do motor e das frases (Node 20 ou mais recente, sem dependências)
 ```
 
 ## O que este extrato se recusa a fazer
