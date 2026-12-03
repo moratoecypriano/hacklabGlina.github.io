@@ -1,6 +1,6 @@
 # Regras do cálculo
 
-Estas regras definem como cada número do extrato é calculado, comprovado ou recusado. Valem para três investidores fictícios, 12 meses (novembro de 2025 a outubro de 2026) e um único fundo fictício cotado em dólar.
+Estas regras definem como cada número do extrato é calculado, comprovado ou recusado. Valem para quatro investidores fictícios, 12 meses (novembro de 2025 a outubro de 2026) e três fundos fictícios, cotados em dólar e em euro.
 
 ## 1. Princípios
 
@@ -13,7 +13,7 @@ Estas regras definem como cada número do extrato é calculado, comprovado ou re
 | P5 | A soma das partes fecha com o saldo final, ao centavo. |
 | P6 | O extrato descreve o passado. Não prevê, não recomenda e não promete retorno. |
 
-Fora do escopo: impostos (inclusive IOF), mais de um fundo, saldo em dinheiro parado e painel do assessor.
+Fora do escopo: impostos (inclusive IOF), saldo em dinheiro parado, trocas diretas entre fundos e painel do assessor.
 
 ## 2. Convenções
 
@@ -23,15 +23,16 @@ Fora do escopo: impostos (inclusive IOF), mais de um fundo, saldo em dinheiro pa
 | C2 | Datas | `AAAA-MM-DD` nos dados, `DD/MM/AAAA` na tela. Segunda a sexta, excluídos os feriados nacionais brasileiros. |
 | C3 | Abertura e fechamento | A abertura do mês é igual ao fechamento anterior. O fechamento usa preço e câmbio do último dia útil. |
 | C4 | Ordem no mês | Por data e depois por id. Movimentos do mesmo dia usam o mesmo preço e o mesmo câmbio de referência. |
-| C5 | Câmbio | Reais por 1 dólar. O de referência mede o patrimônio; o aplicado é o usado na operação. |
-| C6 | Precisão | Cotas, preço em US$ e câmbio: 4 casas. Dinheiro: 2 casas. |
+| C5 | Câmbio | Reais por 1 unidade de cada moeda (USD, EUR). O de referência mede o patrimônio; o aplicado é o usado na operação. |
+| C6 | Precisão | Cotas, preços e câmbio: 4 casas. Dinheiro: 2 casas. |
 | C7 | Aritmética | Decimal exata, sem ponto flutuante binário. |
 | C8 | Arredondamento | Metade para longe do zero, só nas parcelas exibidas. Nunca no meio de uma conta. |
-| C9 | Saldo em dólar | Cotas × preço em US$. A variação em dólar não tem efeito cambial. |
+| C9 | Saldo em moeda estrangeira | Cotas × preço, somado por moeda (US$ e €). Na moeda estrangeira não há efeito cambial. |
+| C10 | Carteira | Cada fundo é calculado separadamente; a carteira é a soma dos fundos. |
 
 ## 3. Movimentações e custos
 
-Em cada movimento: q = cotas, p = preço em US$, r = câmbio de referência, a = câmbio aplicado, t = tarifa em reais.
+Em cada movimento: q = cotas, p = preço na moeda do fundo, r = câmbio de referência, a = câmbio aplicado, t = tarifa em reais.
 
 | Tipo | Cotas | Custo | Dinheiro do investidor |
 | --- | --- | --- | --- |
@@ -53,14 +54,14 @@ Saldo final = Saldo inicial + Aportes − Resgates + Ativo + Câmbio − Custos
 Resultado   = Saldo final − Saldo inicial − Aportes + Resgates = Ativo + Câmbio − Custos
 ```
 
-O mês é cortado em cada data com movimento. Em cada trecho, que começa com h cotas, preço P0 e câmbio R0 e termina em P1 e R1:
+Cada fundo é calculado separadamente e cortado nas datas em que **ele** teve movimento; a carteira soma os fundos. Em cada trecho, que começa com h cotas, preço P0 e câmbio R0 e termina em P1 e R1:
 
 ```
 Ativo  = h × (P1 − P0) × R0
 Câmbio = h × P1 × (R1 − R0)
 ```
 
-Primeiro mede-se o ativo ao câmbio inicial, depois o câmbio sobre o valor final em dólar. Outra ordem daria outra divisão com o mesmo total; a tela explica essa escolha.
+Primeiro mede-se o ativo ao câmbio inicial, depois o câmbio sobre o valor final na moeda estrangeira. Outra ordem daria outra divisão com o mesmo total; a tela explica essa escolha.
 
 Exemplo (sem movimentos): 100 cotas, US$ 10,00 → 10,50, câmbio 5,00 → 4,80. Ativo +R$ 250,00; câmbio −R$ 210,00; resultado +R$ 40,00.
 
@@ -68,13 +69,15 @@ Exemplo (sem movimentos): 100 cotas, US$ 10,00 → 10,50, câmbio 5,00 → 4,80.
 
 ## 5. Rentabilidade e acumulado
 
-O destaque é o resultado em reais. O percentual é secundário e usa retorno ponderado pelo tempo, que não é distorcido por aportes e resgates:
+O destaque é o resultado em reais. O percentual é secundário e usa retorno ponderado pelo tempo da carteira, que não é distorcido por aportes e resgates. A carteira é cortada em toda data com movimento de qualquer fundo do perfil:
 
 ```
-Retorno do mês = produto, nos trechos com cotas, de (P1 × R1) ÷ (P0 × R0), menos 1
+Retorno do mês = produto, nos subperíodos, de (valor no fim, antes dos movimentos) ÷ (valor no início, depois dos movimentos), menos 1
 ```
 
-- Sem trechos com cotas, o retorno é "não se aplica".
+Os valores usam preço e câmbio de referência. Com um único fundo, a fórmula equivale a (P1 × R1) ÷ (P0 × R0) por trecho.
+
+- Subperíodos que começam com a carteira vazia não entram. Sem nenhum subperíodo válido, o retorno é "não se aplica".
 - Rótulo na tela: "rendimento da cota em reais, antes de tarifas, spread e taxas em cotas".
 - Retorno e resultado podem ter sinais opostos; a tela explica o motivo quando isso ocorre.
 - No acumulado, reais se somam e retornos se multiplicam. Percentuais nunca se somam.
@@ -87,11 +90,11 @@ Retorno do mês = produto, nos trechos com cotas, de (P1 × R1) ÷ (P0 × R0), m
 | --- | --- | --- |
 | E01 | Id repetido | Bloqueia o mês |
 | E02 | Campo obrigatório vazio ou em formato inválido | Bloqueia o mês |
-| E03 | Tipo, perfil ou moeda desconhecidos, ou data fora do período ou em dia não útil | Bloqueia o mês |
+| E03 | Tipo, perfil, fundo ou moeda desconhecidos; moeda diferente da do fundo; data fora do período ou em dia não útil | Bloqueia o mês |
 | E04 | Cotas, preço ou câmbio não positivos; tarifa negativa; spread com sinal contrário à seção 3 | Bloqueia o mês |
-| E05 | Preço ou câmbio do movimento diferente de `cotacoes.csv` na mesma data | Bloqueia o mês |
+| E05 | Preço ou câmbio do movimento diferente de `precos.csv` ou `cambios.csv` na mesma data | Bloqueia o mês |
 | E06 | Posição fica negativa | Bloqueia o mês |
-| E07 | Cotas ou quantidade de movimentos não batem com a posição declarada | Bloqueia o mês |
+| E07 | Cotas ou quantidade de movimentos de um fundo não batem com a posição declarada | Bloqueia o mês |
 | E08 | Abertura diferente do fechamento anterior | Bloqueia o mês |
 | E09 | Falta preço ou câmbio de abertura ou fechamento | Bloqueia o mês |
 | E10 | Fechamento ao centavo fora da tolerância | Bloqueia o mês |
@@ -105,13 +108,13 @@ As frases saem de modelos fixos preenchidos pelo motor de cálculo, sem IA em te
 
 | Frase | Modelo |
 | --- | --- |
-| Quanto tenho | "Você terminou {mês} com R$ {saldo} (US$ {saldo})." |
+| Quanto tenho | "Você terminou {mês} com R$ {saldo} (US$ {saldo} e € {saldo}, quando houver)." |
 | O que mudou | "O saldo {subiu/caiu} R$ {x}. Você colocou R$ {a}, retirou R$ {b} e {ganhou/perdeu} R$ {y}." |
-| Por quê | "A cota {ajudou/atrapalhou} em R$ {x}, o dólar {ajudou/atrapalhou} em R$ {y} e os custos foram R$ {z}." |
+| Por quê | "A cota {ajudou/atrapalhou} em R$ {x}, o câmbio {ajudou/atrapalhou} em R$ {y} e os custos foram R$ {z}." |
 
 Partes iguais a zero saem da frase. Perdas usam "perdeu", sem eufemismo; ganhos não recebem adjetivos.
 
-Perguntas guiadas: quanto tenho; ganhei ou perdi; quanto foi o dólar e quanto foi o fundo; quanto coloquei e retirei; quanto paguei de taxa; quanto rendi no período; qual foi o pior mês. Pedidos de previsão, recomendação, imposto, outro investidor ou data fora do período são recusados com o motivo.
+Perguntas guiadas: quanto tenho; ganhei ou perdi; quanto foi o câmbio e quanto foram os fundos; quanto coloquei e retirei; quanto paguei de taxa; quanto rendi no período; qual foi o pior mês. Pedidos de previsão, recomendação, imposto, outro investidor ou data fora do período são recusados com o motivo.
 
 ## 8. Testes de aceitação
 
@@ -125,4 +128,5 @@ Perguntas guiadas: quanto tenho; ganhei ou perdi; quanto foi o dólar e quanto f
 | T6 Linha ausente | Remover um movimento | E07 |
 | T7 Linha duplicada | Repetir uma linha com o mesmo id | E01 |
 | T8 Dado faltante | Apagar o câmbio de fechamento | E09 |
-| T9 Gabarito | 3 perfis × 12 meses contra planilha independente | Diferença de até R$ 0,01 por parcela |
+| T9 Gabarito | 4 perfis × 12 meses, por carteira e por fundo, contra `gabarito/gabarito.xlsx` | Diferença de até R$ 0,01 por parcela e 0,0001 no retorno |
+| T10 Carteira diversificada | Dora: 3 fundos, 2 moedas, aporte e resgate em fundos diferentes | Soma dos fundos = carteira; identidade fecha em todos os meses |

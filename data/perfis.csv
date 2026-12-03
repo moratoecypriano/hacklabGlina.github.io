@@ -1,4 +1,5 @@
-perfil,nome,descricao,cotas_iniciais
-P1,Ana (fictícia),"Aporta R$ 1.000 todo mês desde novembro de 2025; em julho, aporta também um bônus de R$ 20.000.",0
-P2,Bruno (fictício),Já tinha 1.000 cotas e só mantém a posição; paga apenas a taxa de custódia.,1000.0000
-P3,Carla (fictícia),Já tinha 2.000 cotas e faz dois resgates parciais: em março e em setembro de 2026.,2000.0000
+perfil,nome,descricao
+P1,Ana (fictícia),"Começa sem cotas, aporta R$ 1.000 todo mês no fundo de ações e R$ 20.000 extras em julho de 2026."
+P2,Bruno (fictício),Tem 1.000 cotas do fundo de ações e só mantém a posição; paga apenas a taxa de custódia.
+P3,Carla (fictícia),"Tem 2.000 cotas do fundo de ações e faz dois resgates parciais, em março e em setembro de 2026."
+P4,Dora (fictícia),"Carteira maior e diversificada: três fundos, em dólar e em euro. Aporta R$ 50.000 por trimestre na renda fixa e resgata parte do fundo europeu em maio de 2026."
