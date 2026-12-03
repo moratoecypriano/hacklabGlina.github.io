@@ -9,6 +9,7 @@ export const ICONES = {
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const BANDEIRA = { USD: "🇺🇸", EUR: "🇪🇺", BRL: "🇧🇷" };
 const MES_CURTO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const pct = (x) => `${(x * 100).toFixed(4)}%`;
 
@@ -22,12 +23,8 @@ export function cascata(mes, perfil) {
   itens.push({ rotulo: nomeDoCambio(perfil.carteira).replace(/^o /, "O "), valor: e.efeitoCambio, tipo: "cambio", icone: "cambio", prova: "efeitoCambio" });
   if (e.custos) itens.push({ rotulo: "Custos", valor: -e.custos, tipo: "efeito", prova: "custos" });
 
-  let acum = 0;
-  const barras = itens.map((it) => {
-    const de = acum;
-    acum += it.valor;
-    return { ...it, de, ate: acum };
-  });
+  // Cada barra sai da linha do zero: o que somou ao saldo vai para a direita, o que tirou vai para a esquerda.
+  const barras = itens.map((it) => ({ ...it, de: 0, ate: it.valor }));
   const delta = e.saldoFinal - e.saldoInicial;
   barras.push({ rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta, de: 0, ate: delta, tipo: "total", prova: "variacao" });
 
@@ -58,7 +55,7 @@ export function cascata(mes, perfil) {
   return `
     <figure class="ponte" role="group" aria-label="${esc(resumo)}">
       ${linhas}
-      <figcaption>Barras para a direita somam ao saldo; para a esquerda, tiram. A barra listrada é só o efeito do câmbio.</figcaption>
+
     </figure>`;
 }
 
@@ -78,7 +75,7 @@ export function fundos(mes, perfil) {
       <li class="fundo">
         <h3>${esc(nomes[a.ativo] ?? a.ativo)}</h3>
         <dl>
-          <div><dt>Cota, em ${nomeMoeda[a.moeda]}</dt><dd>${seta(cota.num())} ${percentual(cota)}</dd></div>
+          <div><dt><span class="bandeira" aria-hidden="true">${BANDEIRA[a.moeda]}</span>Cota, em ${nomeMoeda[a.moeda]}</dt><dd>${seta(cota.num())} ${percentual(cota)}</dd></div>
           ${a.moeda === "BRL"
             ? '<div><dt>Câmbio</dt><dd class="sem-cambio">não se aplica: fundo em reais</dd></div>'
             : `<div><dt>${ICONES.cambio}O ${nomeMoeda[a.moeda]} frente ao real</dt><dd>${seta(moeda.num())} ${percentual(moeda)}</dd></div>`}

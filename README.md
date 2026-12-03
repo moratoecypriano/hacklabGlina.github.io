@@ -23,12 +23,11 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 - **Primeiro o que importa:** quanto você tem e se ganhou ou perdeu no mês, em verde ou vermelho.
 - **A Lina lê o mês, sem repetir números:** por exemplo, "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu. O que mais pesou foi a queda da cota."
 - **Conta armada:** o saldo subiu, menos o que você colocou, igual ao que você ganhou ou perdeu. Setas marcam o dinheiro que entrou e saiu.
-- **Ponte do mês:** barras do que entrou, do que a cota e o câmbio mudaram e dos custos. O efeito do câmbio aparece listrado e com a etiqueta "só câmbio".
-- **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** quanto a cota variou na moeda dela, quanto a moeda variou frente ao real e o resultado em reais.
+- **Por quê:** barras que saem da mesma linha do zero, à direita o que somou ao saldo e à esquerda o que tirou: dinheiro colocado ou retirado, variação dos fundos, câmbio (listrado) e custos.
+- **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** o rendimento da carteira e, para cada fundo, quanto a cota variou na moeda dela (com a bandeira), quanto a moeda variou frente ao real e o resultado em reais.
 - **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
 - **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos e as linhas dos arquivos de dados de onde ele veio. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia).
 - **Pergunte ao extrato:** perguntas comuns em botões e um campo livre que entende o assunto (saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês) e o período (um mês citado, "mês passado", "últimos 5 meses", "de março a junho", "este ano", o período todo). As respostas citam a origem. Previsões, recomendações, impostos, comparações com índices, outros investidores e datas fora do período são recusados com o motivo. Não há IA em tempo de execução: as respostas saem de regras fixas, testadas numa base de 100 perguntas com resposta esperada ([tests/perguntas-base.json](tests/perguntas-base.json)), incluindo 20 pegadinhas. **Resultado: 100 de 100.**
-- **Teste a prova:** três botões estragam os dados só na página. O extrato para de calcular o mês afetado, explica o motivo e aponta as linhas, em vez de mostrar um número errado.
 - **Ganho em verde, perda em vermelho**, sempre com ▲▼ e as palavras "ganhou" e "perdeu". O par de cores foi validado para daltonismo.
 
 ## Como cada mês é explicado
@@ -67,7 +66,7 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Gabarito comparado a um protótipo em frações exatas (terceiro caminho de cálculo) | Diferença máxima de R$ 0,0000005 |
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 60 meses de carteira e 132 meses por fundo | Bate ao centavo |
-| Seção "Teste a prova": apagar uma linha, duplicar uma linha ou apagar um câmbio faz o extrato recusar o mês e apontar as linhas (T6 a T8) | Na página e nos testes |
+| Dados quebrados de propósito (linha apagada, linha duplicada, câmbio apagado) fazem o extrato recusar o mês e apontar as linhas, sem afetar os outros meses (T6 a T8) | Testado automaticamente |
 | 52 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.

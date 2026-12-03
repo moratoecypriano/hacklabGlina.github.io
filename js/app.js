@@ -1,6 +1,6 @@
 // Interface do Conta Aberta: lê os dados, roda o motor e desenha o extrato do mês.
 
-import { carregarDados, aplicarCenario } from "./dados.js";
+import { carregarDados } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
 import {
   leituraDaLina, contaArmada, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
@@ -15,7 +15,6 @@ let extrato = null;
 let dadosOriginais = null;
 let dadosAtuais = null;
 let indice = null;
-let cenarioAtivo = null;
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -132,7 +131,6 @@ function desenharMes(perfil, mes) {
     <section class="bloco" aria-labelledby="t-porque">
       <h2 id="t-porque">Por quê</h2>
       ${cascata(mes, perfil)}
-      ${retorno}
       <details class="recolhivel-pequeno">
         <summary>O que é cada linha</summary>
         <dl class="explicacoes">
@@ -145,11 +143,12 @@ function desenharMes(perfil, mes) {
 
     <details class="bloco secao-recolhivel">
       <summary><h2>${perfil.carteira.length > 1 ? "Cada fundo no mês" : "O fundo no mês"}</h2><span class="previa">${esc(previaFundos(perfil))}</span></summary>
+      ${retorno}
       ${fundos(mes, perfil)}
     </details>
 
     ${desenharPanorama(perfil)}
-    ${desenharQuebra()}`;
+`;
 }
 
 function desenharPerguntas() {
@@ -167,17 +166,6 @@ function desenharPerguntas() {
     </details>`;
 }
 
-function desenharQuebra() {
-  const botoes = dadosOriginais.cenarios.map((c) => `
-    <button type="button" class="quebra" data-quebra="${esc(c.id)}" aria-pressed="${cenarioAtivo?.id === c.id}">${esc(c.titulo)}</button>`).join("");
-  return `
-    <details class="bloco secao-recolhivel" id="teste">
-      <summary><h2>Teste a prova</h2><span class="previa">estrague os dados e veja o extrato recusar</span></summary>
-      <p>Cada botão altera os dados só nesta página, sem mexer nos arquivos. O extrato deve parar de calcular o mês afetado e dizer por quê, em vez de mostrar um número errado.</p>
-      <ul class="quebra-lista">${dadosOriginais.cenarios.map((c) => `<li><strong>${esc(c.titulo)}:</strong> ${esc(c.explicacao)}</li>`).join("")}</ul>
-      <div class="quebra-botoes">${botoes}${cenarioAtivo ? '<button type="button" class="restaurar" data-restaurar>Restaurar os dados</button>' : ""}</div>
-    </details>`;
-}
 
 function previaFundos(perfil) {
   const nomes = { USD: "dólar", EUR: "euro", BRL: "reais" };
@@ -226,7 +214,7 @@ function desenharBloqueado(perfil, mes) {
       </div>
     </section>
     ${desenharPanorama(perfil)}
-    ${desenharQuebra()}`;
+`;
 }
 
 function listaOrigem(ids) {
@@ -264,40 +252,17 @@ function perguntar(entrada, ehId) {
   }
   const botoes = (r.provas ?? []).map((k) => `<button type="button" class="link" data-prova="${k}">Ver a conta${r.provas.length > 1 ? ` (${{ efeitoAtivo: "fundo", efeitoCambio: "câmbio", aportes: "colocou", resgates: "retirou" }[k] ?? k})` : ""}</button>`).join(" ");
   const ir = r.irPara ? ` <a href="#${estado.perfil}-${r.irPara}">Abrir ${esc(nomeDoMes(r.irPara))}</a>` : "";
-  caixa.innerHTML = `<p>${esc(r.texto)}</p><p>${botoes}${ir}</p>
-    ${r.ids?.length ? `<details class="recolhivel-pequeno"><summary>Origem da resposta (${r.ids.length} linha${r.ids.length > 1 ? "s" : ""})</summary>${listaOrigem(r.ids)}</details>` : ""}`;
+  caixa.innerHTML = `<p>${esc(r.texto)}</p><p>${botoes}${ir}</p>`;
 }
 
-// ------------------------------------------------------------------ quebre o extrato
 function recalcular(dados) {
   dadosAtuais = dados;
   extrato = calcularExtrato(dados);
   indice = indexarLinhas(dados);
 }
 
-function quebrar(id) {
-  const c = dadosOriginais.cenarios.find((x) => x.id === id);
-  recalcular(aplicarCenario(dadosOriginais, c));
-  cenarioAtivo = c;
-  if (c.perfil !== "*") estado.perfil = c.perfil;
-  estado.mes = c.mes;
-  atualizar();
-  $("#aviso-teste").scrollIntoView({ behavior: "smooth", block: "start" });
-}
 
-function restaurar() {
-  recalcular(dadosOriginais);
-  cenarioAtivo = null;
-  atualizar();
-}
 
-function desenharAviso() {
-  const aviso = $("#aviso-teste");
-  if (!cenarioAtivo) { aviso.hidden = true; aviso.innerHTML = ""; return; }
-  aviso.hidden = false;
-  aviso.innerHTML = `<p><strong>Modo de teste: ${esc(cenarioAtivo.titulo.toLowerCase())}.</strong> ${esc(cenarioAtivo.explicacao)} Os arquivos de dados não foram alterados.</p>
-    <button type="button" class="restaurar" data-restaurar>Restaurar os dados</button>`;
-}
 
 function ligarExtrato() {
   const cliques = (ev) => {
@@ -305,12 +270,8 @@ function ligarExtrato() {
     if (prova) return mostrarConta(prova.dataset.prova);
     const pergunta = ev.target.closest("[data-pergunta]");
     if (pergunta) return perguntar(pergunta.dataset.pergunta, true);
-    const q = ev.target.closest("[data-quebra]");
-    if (q) return quebrar(q.dataset.quebra);
-    if (ev.target.closest("[data-restaurar]")) return restaurar();
   };
   $("#extrato").addEventListener("click", cliques);
-  $("#aviso-teste").addEventListener("click", cliques);
   $("#extrato").addEventListener("submit", (ev) => {
     if (ev.target.id !== "pergunta-livre") return;
     ev.preventDefault();
@@ -333,7 +294,6 @@ function atualizar() {
   for (const d of document.querySelectorAll("#extrato details")) {
     if (abertas.includes(d.id || d.querySelector("h2")?.textContent)) d.open = true;
   }
-  desenharAviso();
 }
 
 async function iniciar() {

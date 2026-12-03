@@ -109,7 +109,7 @@ export function causas(mes, perfil) {
     { chave: "efeitoCambio", rotulo: `Variação ${nomeDoCambio(perfil.carteira).replace(/^o /, "do ")}`, valor: e.efeitoCambio, soCambio: true,
       explica: "A parte que vem só da moeda estrangeira subir ou cair frente ao real, e não do fundo." },
     { chave: "custos", rotulo: "Custos", valor: -e.custos, semEfeito: true,
-      explica: "O que você pagou no mês para investir, como tarifas e taxas." },
+      explica: "Tudo o que foi cobrado de você no mês: a tarifa de R$ 10 por aporte ou resgate, a diferença entre o câmbio do dia e o câmbio usado na sua operação, e a taxa de custódia de 0,10% das cotas, cobrada em dezembro e junho." },
   ];
 }
 
@@ -152,7 +152,7 @@ export function leituraDaLina(mes, perfil) {
   if (candidatos.length) {
     const maior = candidatos.reduce((a, b) => (Math.abs(b.valor) > Math.abs(a.valor) ? b : a));
     const verbo = maior.texto === "os custos" ? "foram" : "foi";
-    frases.push(`${maiuscula(maior.texto)} ${verbo} o que mais ${maior.valor > 0 ? "ajudou" : "pesou contra você"}.`);
+    frases.push(`${maiuscula(maior.texto)} ${verbo} o que mais ${maior.valor > 0 ? "ajudou" : "prejudicou"} o resultado.`);
   }
   return frases;
 }

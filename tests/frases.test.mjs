@@ -56,10 +56,10 @@ test("leitura da Lina: interpreta sem repetir valores", async () => {
   const ler = (p, m) => leituraDaLina(achar(ex, p, m), ex.perfis[p]);
   assert.deepEqual(ler("P1", "2026-07"), [
     "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu.",
-    "A queda da cota foi o que mais pesou contra você.",
+    "A queda da cota foi o que mais prejudicou o resultado.",
   ]);
   assert.equal(ler("P3", "2026-09")[0], "O saldo caiu porque você retirou dinheiro, não porque o investimento perdeu.");
-  assert.equal(ler("P3", "2026-09")[1], "A alta do dólar foi o que mais ajudou.");
+  assert.equal(ler("P3", "2026-09")[1], "A alta do dólar foi o que mais ajudou o resultado.");
   assert.match(ler("P2", "2026-01")[0], /^Você não colocou nem retirou dinheiro/);
   assert.match(ler("P3", "2026-03")[0], /^Parte da queda do saldo é o dinheiro que você retirou; o resto foi perda/);
   for (const p of Object.values(ex.perfis)) {

@@ -108,12 +108,12 @@ Cotas declaradas de cada fundo de cada perfil em cada fechamento de mês. Servem
 
 ## cenarios-quebra.json
 
-Alterações do botão "Quebre o extrato". Cada cenário modifica os dados só na memória do navegador e indica o erro que o extrato deve mostrar.
+Dados quebrados de propósito, usados pelos testes automáticos T6 a T8. Cada cenário altera uma cópia dos dados em memória e indica o erro que o extrato deve mostrar.
 
 | Campo | Descrição |
 | --- | --- |
 | `id` | `Q1`, `Q2`, `Q3` |
-| `titulo` | Nome do botão |
+| `titulo` | Nome do cenário |
 | `acao` | `remover_movimento`, `duplicar_movimento` ou `apagar_cambio` |
 | `alvo` | Id da linha alterada |
 | `perfil`, `mes` | Onde o erro deve aparecer (`*` = todos os perfis afetados) |

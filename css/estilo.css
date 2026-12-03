@@ -126,7 +126,7 @@ main { padding-bottom: 2rem; padding-top: 1.25rem; outline: none; }
 .ajudou { color: var(--ganho); }
 .atrapalhou { color: var(--perda); }
 
-.retorno { font-size: .95rem; color: var(--tinta-suave); max-width: 34rem; }
+.retorno { font-size: .95rem; color: var(--tinta-suave); max-width: 34rem; margin: 0 0 .9rem; }
 .retorno strong { color: var(--tinta); font-variant-numeric: tabular-nums; }
 
 /* ------------------------------------------------------------- mês bloqueado */
@@ -187,6 +187,7 @@ main { padding-bottom: 2rem; padding-top: 1.25rem; outline: none; }
 .fundo dl { margin: 0; display: grid; gap: .3rem; }
 .fundo dl div { display: grid; grid-template-columns: 1fr auto; gap: 1rem; }
 .fundo dt { color: var(--tinta-suave); font-size: .92rem; }
+.bandeira { margin-right: .4em; font-size: 1.05em; }
 .fundo dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fundo dd.sem-cambio { white-space: normal; text-align: right; font-size: .92rem; color: var(--tinta-suave); }
 
