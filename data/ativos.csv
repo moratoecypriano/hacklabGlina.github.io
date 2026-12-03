@@ -2,3 +2,4 @@ ativo,nome,moeda,descricao
 FGL,Fundo Global de Ações (fictício),USD,"Ações de vários países, cotado em dólar; oscila bastante."
 FRF,Fundo Global de Renda Fixa (fictício),USD,"Títulos de renda fixa, cotado em dólar; oscila pouco."
 FEU,Fundo Europa de Ações (fictício),EUR,"Ações europeias, cotado em euro."
+FBR,Fundo Brasil de Ações (fictício),BRL,"Ações brasileiras, cotado em reais; não tem efeito de câmbio."

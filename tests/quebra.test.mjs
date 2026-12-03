@@ -32,7 +32,7 @@ test("T6: linha ausente bloqueia só julho da Ana", async () => {
   const dados = await dadosReais();
   const ex = calcularExtrato(aplicarCenario(dados, dados.cenarios.find((c) => c.id === "Q1")));
   assert.deepEqual(bloqueados(ex.perfis.P1), ["2026-07"]);
-  for (const p of ["P2", "P3", "P4"]) assert.deepEqual(bloqueados(ex.perfis[p]), []);
+  for (const p of ["P2", "P3", "P4", "P5"]) assert.deepEqual(bloqueados(ex.perfis[p]), []);
   const jul = ex.perfis.P1.meses.find((m) => m.mes === "2026-07");
   assert.deepEqual(codigos(jul), ["E07"]);
   assert.ok(jul.saldoFinalDeclarado.sinal() > 0, "o saldo declarado continua visível, marcado como não conferido");
@@ -48,7 +48,7 @@ test("T7: linha duplicada bloqueia só março da Carla", async () => {
 test("T8: câmbio ausente bloqueia agosto e setembro de quem tem fundo em dólar", async () => {
   const dados = await dadosReais();
   const ex = calcularExtrato(aplicarCenario(dados, dados.cenarios.find((c) => c.id === "Q3")));
-  for (const p of ["P1", "P2", "P3", "P4"]) {
+  for (const p of ["P1", "P2", "P3", "P4", "P5"]) {
     assert.deepEqual(bloqueados(ex.perfis[p]), ["2026-08", "2026-09"], p);
     const ago = ex.perfis[p].meses.find((m) => m.mes === "2026-08");
     assert.deepEqual(codigos(ago), ["E09"]);

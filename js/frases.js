@@ -40,7 +40,7 @@ export const dataCurta = (iso) => {
 
 /** Como chamar o câmbio para quem lê: "o dólar", "o euro" ou "o câmbio" (carteira com as duas moedas). */
 export function nomeDoCambio(carteira) {
-  const moedas = new Set(carteira.map((a) => a.moeda));
+  const moedas = new Set(carteira.map((a) => a.moeda).filter((m) => m !== "BRL"));
   if (moedas.size > 1) return "o câmbio";
   return moedas.has("EUR") ? "o euro" : "o dólar";
 }

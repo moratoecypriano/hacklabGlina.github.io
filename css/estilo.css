@@ -188,6 +188,7 @@ main { padding-bottom: 2rem; outline: none; }
 .fundo dl div { display: grid; grid-template-columns: 1fr auto; gap: 1rem; }
 .fundo dt { color: var(--tinta-suave); font-size: .92rem; }
 .fundo dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fundo dd.sem-cambio { white-space: normal; text-align: right; font-size: .92rem; color: var(--tinta-suave); }
 
 /* ------------------------------------------------------------- 12 meses */
 .resumo-periodo { margin: 0 0 .9rem; max-width: 36rem; }

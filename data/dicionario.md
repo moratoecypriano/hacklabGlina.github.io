@@ -15,7 +15,7 @@ Convenções gerais:
 
 | Coluna | Descrição |
 | --- | --- |
-| `perfil` | `P1` a `P4` |
+| `perfil` | `P1` a `P5` |
 | `nome` | Nome fictício exibido na tela |
 | `descricao` | Comportamento do perfil no período |
 
@@ -23,18 +23,19 @@ Convenções gerais:
 | --- | --- | --- | --- |
 | P1 · Ana | FGL | Começa sem cotas, aporta R$ 1.000 por mês e R$ 20.000 extras em julho | Aporte grande com a cota em queda; primeiro mês sem posição |
 | P2 · Bruno | FGL | Tem 1.000 cotas e só mantém | Meses sem movimento; efeito puro da cota e do dólar |
-| P3 · Carla | FGL | Tem 2.000 cotas e faz dois resgates parciais | Resgate que derruba o saldo sem ser perda |
+| P3 · Carla | FGL, FRF | Tem dois fundos em dólar e resgata parte do fundo de ações duas vezes | Resgate que derruba o saldo sem ser perda |
 | P4 · Dora | FGL, FRF, FEU | Carteira maior em dólar e euro; aporta R$ 50.000 por trimestre na renda fixa e resgata parte do fundo europeu | Diversificação; duas moedas; movimentos em fundos diferentes no mesmo mês |
+| P5 · Elias | FGL, FRF, FEU, FBR | Dois fundos em dólar, um em euro e um em reais; aporta R$ 10.000 no fundo em reais | Fundo sem efeito de câmbio ao lado de fundos estrangeiros |
 
-Os três primeiros perfis são os pedidos pelo desafio; o quarto testa uma carteira maior e diversificada.
+Os três primeiros perfis são os pedidos pelo desafio. A complexidade das carteiras cresce de um perfil para o outro: 1, 1, 2, 3 e 4 fundos.
 
 ## ativos.csv
 
 | Coluna | Descrição |
 | --- | --- |
-| `ativo` | Código: `FGL`, `FRF` ou `FEU` |
+| `ativo` | Código: `FGL`, `FRF`, `FEU` ou `FBR` |
 | `nome` | Nome fictício do fundo |
-| `moeda` | Moeda em que a cota é cotada: `USD` ou `EUR` |
+| `moeda` | Moeda em que a cota é cotada: `USD`, `EUR` ou `BRL` |
 | `descricao` | Comportamento esperado, em uma frase |
 
 ## precos.csv
@@ -56,7 +57,7 @@ Câmbio de referência de cada moeda em cada dia útil. É o câmbio usado para 
 | --- | --- |
 | `id` | `CAM-USD-2026-07-07`, citado nas provas |
 | `data` | Dia útil |
-| `moeda` | `USD` ou `EUR` |
+| `moeda` | `USD` ou `EUR`. Não há linhas para o real: o câmbio do real é 1 por definição |
 | `cambio_referencia` | Reais por 1 unidade da moeda, 4 casas |
 
 O saldo de um mês usa preço e câmbio do último dia útil desse mês.

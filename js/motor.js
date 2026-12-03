@@ -88,7 +88,9 @@ function indexar(dados) {
   return {
     ativos, perfis, posicoes, calendario,
     preco: (ativo, data) => precos.get(`${ativo}|${data}`) ?? { id: `PRC-${ativo}-${data}`, valor: null },
-    cambio: (moeda, data) => cambios.get(`${moeda}|${data}`) ?? { id: `CAM-${moeda}-${data}`, valor: null },
+    // Fundo em reais: câmbio 1 por definição, sem linha na tabela de câmbios e sem efeito cambial.
+    cambio: (moeda, data) => (moeda === "BRL" ? { id: null, valor: UM }
+      : cambios.get(`${moeda}|${data}`) ?? { id: `CAM-${moeda}-${data}`, valor: null }),
     carteira: (pid) => [...(posicoes.get(pid)?.keys() ?? [])],
   };
 }
@@ -340,13 +342,13 @@ function decomporFundo(f, abertura, fechamento) {
     const efeitoCambio = h.mul(P1).mul(R1.sub(R));
     A = A.add(efeitoAtivo);
     X = X.add(efeitoCambio);
-    trechos.push({ inicio: ini, fim, cotas: h, p0: P, r0: R, p1: P1, r1: R1, efeitoAtivo, efeitoCambio, fontes: [...fontesIni, ...fontesFim] });
+    trechos.push({ inicio: ini, fim, cotas: h, p0: P, r0: R, p1: P1, r1: R1, efeitoAtivo, efeitoCambio, fontes: [...fontesIni, ...fontesFim].filter(Boolean) });
   };
   const datas = unicos(f.movs.map((m) => m.data));
   for (const d of datas) {
     const doDia = f.movs.filter((m) => m.data === d);
     const pd = Q.de(doDia[0].preco_unitario), rd = Q.de(doDia[0].cambio_referencia);
-    const fontes = [`PRC-${f.ativo}-${d}`, `CAM-${f.moeda}-${d}`];
+    const fontes = [`PRC-${f.ativo}-${d}`, f.moeda === "BRL" ? null : `CAM-${f.moeda}-${d}`].filter(Boolean);
     fecharTrecho(d, pd, rd, fontes);
     for (const m of doDia) {
       const dc = dinheiroECusto(m);
@@ -370,8 +372,8 @@ function decomporFundo(f, abertura, fechamento) {
       resultado: saldoFinal.sub(saldoInicial).sub(C).add(N) },
     trechos, operacoes,
     provas: {
-      saldoInicial: [f.ant?.id, f.p0.id, f.r0.id],
-      saldoFinal: [f.pos.id, f.p1.id, f.r1.id],
+      saldoInicial: [f.ant?.id, f.p0.id, f.r0.id].filter(Boolean),
+      saldoFinal: [f.pos.id, f.p1.id, f.r1.id].filter(Boolean),
       aportes: idsOp("aporte"),
       resgates: idsOp("resgate"),
       custos: idsOp(),

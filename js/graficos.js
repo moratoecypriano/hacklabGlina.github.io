@@ -66,7 +66,7 @@ export function cascata(mes, perfil) {
 export function fundos(mes, perfil) {
   const total = centavos(mes.exibido.saldoFinal) || 1;
   const nomes = Object.fromEntries(perfil.carteira.map((a) => [a.ativo, a.nome]));
-  const nomeMoeda = { USD: "dólar", EUR: "euro" };
+  const nomeMoeda = { USD: "dólar", EUR: "euro", BRL: "reais" };
   const itens = mes.porAtivo.map((a) => {
     const t0 = a.trechos[0], t1 = a.trechos[a.trechos.length - 1];
     const cota = t1.p1.div(t0.p0).sub(1);
@@ -79,7 +79,9 @@ export function fundos(mes, perfil) {
         <h3>${esc(nomes[a.ativo] ?? a.ativo)}</h3>
         <dl>
           <div><dt>Cota, em ${nomeMoeda[a.moeda]}</dt><dd>${seta(cota.num())} ${percentual(cota)}</dd></div>
-          <div><dt>${ICONES.cambio}O ${nomeMoeda[a.moeda]} frente ao real</dt><dd>${seta(moeda.num())} ${percentual(moeda)}</dd></div>
+          ${a.moeda === "BRL"
+            ? '<div><dt>Câmbio</dt><dd class="sem-cambio">não se aplica: fundo em reais</dd></div>'
+            : `<div><dt>${ICONES.cambio}O ${nomeMoeda[a.moeda]} frente ao real</dt><dd>${seta(moeda.num())} ${percentual(moeda)}</dd></div>`}
           <div><dt>Resultado em reais</dt><dd class="${sentido}">${seta(resultado)} ${reaisComSinal(resultado)}</dd></div>
           <div><dt>Parte da carteira</dt><dd>${(parte * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</dd></div>
         </dl>

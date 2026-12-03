@@ -149,7 +149,12 @@ def main():
         put(ws, i, 3, p["ativo"], F_IN); put(ws, i, 4, num(p["preco"]), F_IN, FMT_Q)
     n_pr = len(precos) + 1
 
-    ws = aba(wb, "Cambios", ["id", "data", "moeda", "cambio de referência (R$ por 1)"], [22, 12, 8, 16])
+    # Real: câmbio 1 por definição. As linhas BRL existem só na planilha, para as fórmulas tratarem todos os fundos igual.
+    if any(a["moeda"] == "BRL" for a in ativos):
+        datas = sorted({p["data"] for p in precos})
+        cambios = cambios + [{"id": f"(real) {dt}", "data": dt, "moeda": "BRL", "cambio_referencia": "1"} for dt in datas]
+    ws = aba(wb, "Cambios", ["id", "data", "moeda", "cambio de referência (R$ por 1)"], [22, 12, 8, 16],
+             "Linhas BRL: câmbio 1 por definição (fundo em reais); não existem em cambios.csv.")
     for i, c in enumerate(cambios, start=2):
         put(ws, i, 1, c["id"], F_IN); put(ws, i, 2, d(c["data"]), F_IN, FMT_DATA)
         put(ws, i, 3, c["moeda"], F_IN); put(ws, i, 4, num(c["cambio_referencia"]), F_IN, FMT_Q)

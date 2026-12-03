@@ -96,3 +96,25 @@ test("acumulado soma reais e compõe percentuais", async () => {
   assert.ok(Math.abs(composto - ana.periodo.retorno.num()) < 1e-9);
   assert.equal(ana.periodo.piorMes, "2026-07");
 });
+
+test("T11: fundo em reais não tem efeito de câmbio nem aparece como moeda estrangeira", async () => {
+  const { nomeDoCambio, saldoEstrangeiro } = await import("../js/frases.js");
+  const elias = calcularExtrato(await dadosReais()).perfis.P5;
+  assert.equal(elias.carteira.length, 4);
+  for (const m of elias.meses) {
+    assert.equal(m.status, "ok", m.mes);
+    const fbr = m.porAtivo.find((a) => a.ativo === "FBR");
+    assert.ok(fbr.valores.efeitoCambio.ehZero(), m.mes);
+    assert.doesNotMatch(saldoEstrangeiro(m), /R\$/);
+    assert.ok(!m.provas.saldoFinal.includes(null));
+  }
+  assert.equal(nomeDoCambio(elias.carteira), "o câmbio");
+  assert.equal(nomeDoCambio([{ moeda: "USD" }, { moeda: "BRL" }]), "o dólar");
+  const fev = elias.meses.find((m) => m.mes === "2026-02");
+  assert.equal(fev.exibido.aportes, "10000.00", "aporte em reais não tem spread");
+});
+
+test("escada de complexidade: 1, 1, 2, 3 e 4 fundos", async () => {
+  const ex = calcularExtrato(await dadosReais());
+  assert.deepEqual(Object.values(ex.perfis).map((p) => p.carteira.length), [1, 1, 2, 3, 4]);
+});

@@ -13,7 +13,7 @@ const CAMPOS = {
 test("T9: carteira de cada perfil, mês a mês, bate com o gabarito", async () => {
   const ex = calcularExtrato(await dadosReais());
   const linhas = await gabarito("gabarito-mensal.csv");
-  assert.equal(linhas.length, 48);
+  assert.equal(linhas.length, 60);
   for (const g of linhas) {
     const m = ex.perfis[g.perfil].meses.find((x) => x.mes === g.mes);
     const onde = `${g.perfil} ${g.mes}`;
@@ -30,7 +30,7 @@ test("T9: carteira de cada perfil, mês a mês, bate com o gabarito", async () =
 test("T9: cada fundo de cada perfil, mês a mês, bate com o gabarito", async () => {
   const ex = calcularExtrato(await dadosReais());
   const linhas = await gabarito("gabarito-por-ativo.csv");
-  assert.equal(linhas.length, 72);
+  assert.equal(linhas.length, 132);
   for (const g of linhas) {
     const m = ex.perfis[g.perfil].meses.find((x) => x.mes === g.mes);
     const a = m.porAtivo.find((x) => x.ativo === g.ativo);
@@ -49,9 +49,9 @@ test("casos-história: os números citados no README", async () => {
   const anaJul = mes("P1", "2026-07");
   assert.equal((Number(anaJul.saldoFinal) - Number(anaJul.saldoInicial)).toFixed(2), "18377.25");
   assert.equal(anaJul.resultado, "-2622.75");
-  const carlaMar = mes("P3", "2026-03");
-  assert.equal((Number(carlaMar.saldoInicial) - Number(carlaMar.saldoFinal)).toFixed(2), "30763.50");
-  assert.equal(carlaMar.resultado, "-9571.88");
+  const carlaSet = mes("P3", "2026-09");
+  assert.equal((Number(carlaSet.saldoInicial) - Number(carlaSet.saldoFinal)).toFixed(2), "7642.30");
+  assert.equal(carlaSet.resultado, "24853.91");
   const doraJul = ex.perfis.P4.meses.find((x) => x.mes === "2026-07");
   const brunoJul = ex.perfis.P2.meses.find((x) => x.mes === "2026-07");
   assert.equal((doraJul.retorno.num() * 100).toFixed(2), "-1.94");

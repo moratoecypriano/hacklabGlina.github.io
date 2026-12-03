@@ -1,6 +1,6 @@
 # Regras do cálculo
 
-Estas regras definem como cada número do extrato é calculado, comprovado ou recusado. Valem para quatro investidores fictícios, 12 meses (novembro de 2025 a outubro de 2026) e três fundos fictícios, cotados em dólar e em euro.
+Estas regras definem como cada número do extrato é calculado, comprovado ou recusado. Valem para cinco investidores fictícios, 12 meses (novembro de 2025 a outubro de 2026) e quatro fundos fictícios, cotados em dólar, euro e real.
 
 ## 1. Princípios
 
@@ -23,7 +23,7 @@ Fora do escopo: impostos (inclusive IOF), saldo em dinheiro parado, trocas diret
 | C2 | Datas | `AAAA-MM-DD` nos dados, `DD/MM/AAAA` na tela. Segunda a sexta, excluídos os feriados nacionais brasileiros. |
 | C3 | Abertura e fechamento | A abertura do mês é igual ao fechamento anterior. O fechamento usa preço e câmbio do último dia útil. |
 | C4 | Ordem no mês | Por data e depois por id. Movimentos do mesmo dia usam o mesmo preço e o mesmo câmbio de referência. |
-| C5 | Câmbio | Reais por 1 unidade de cada moeda (USD, EUR). O de referência mede o patrimônio; o aplicado é o usado na operação. |
+| C5 | Câmbio | Reais por 1 unidade de cada moeda (USD, EUR). O de referência mede o patrimônio; o aplicado é o usado na operação. Fundo em reais: câmbio 1 por definição, sem spread e sem efeito cambial. |
 | C6 | Precisão | Cotas, preços e câmbio: 4 casas. Dinheiro: 2 casas. |
 | C7 | Aritmética | Decimal exata, sem ponto flutuante binário. |
 | C8 | Arredondamento | Metade para longe do zero, só nas parcelas exibidas. Nunca no meio de uma conta. |

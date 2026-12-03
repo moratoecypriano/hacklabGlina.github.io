@@ -59,6 +59,8 @@ ATIVOS = [
      "descricao": "Títulos de renda fixa, cotado em dólar; oscila pouco."},
     {"ativo": "FEU", "nome": "Fundo Europa de Ações (fictício)", "moeda": "EUR",
      "descricao": "Ações europeias, cotado em euro."},
+    {"ativo": "FBR", "nome": "Fundo Brasil de Ações (fictício)", "moeda": "BRL",
+     "descricao": "Ações brasileiras, cotado em reais; não tem efeito de câmbio."},
 ]
 
 # Fechamento de cada mês (último dia útil). Primeira posição: 31/10/2025.
@@ -68,13 +70,16 @@ PRECOS_FIM = {
     "FGL": ["10.0000", "10.3000", "10.6000", "10.6500", "9.9000", "9.3000", "9.8000", "10.2000", "10.1500", "9.2000", "9.7000", "9.8000", "10.1000"],
     "FRF": ["25.0000", "25.1000", "25.2100", "25.3000", "25.3800", "25.0500", "25.2000", "25.3300", "25.4400", "25.6000", "25.7000", "25.7800", "25.8800"],
     "FEU": ["15.0000", "15.3000", "15.5500", "15.4000", "14.9000", "14.2000", "14.8000", "15.2000", "15.2500", "14.6000", "15.0000", "15.1000", "15.4500"],
+    "FBR": ["20.0000", "20.6000", "21.0000", "21.8000", "21.2000", "20.1000", "20.9000", "21.5000", "21.3000", "20.4000", "21.0000", "20.6000", "21.4000"],
 }
 CAMBIOS_FIM = {
     "USD": ["5.3500", "5.2200", "5.4000", "5.3800", "5.6500", "5.4500", "5.5000", "5.3000", "5.3200", "5.3000", "5.2500", "5.7000", "5.5500"],
     "EUR": ["6.2000", "6.0500", "6.3000", "6.3500", "6.5500", "6.4000", "6.3000", "6.1500", "6.2000", "6.2500", "6.1000", "6.6000", "6.4500"],
 }
 # Amplitude da oscilação dentro do mês (fração do valor).
-OSCILACAO = {"FGL": 0.006, "FRF": 0.0008, "FEU": 0.005, "USD": 0.004, "EUR": 0.0035}
+OSCILACAO = {"FGL": 0.006, "FRF": 0.0008, "FEU": 0.005, "FBR": 0.005, "USD": 0.004, "EUR": 0.0035}
+# Real: câmbio 1 por definição, sem tabela e sem spread.
+UM_REAL = D("1.0000")
 
 
 def serie_diaria(ancoras, amplitude, semente):
@@ -104,17 +109,24 @@ PERFIS = [
     {"perfil": "P2", "nome": "Bruno (fictício)",
      "descricao": "Tem 1.000 cotas do fundo de ações e só mantém a posição; paga apenas a taxa de custódia."},
     {"perfil": "P3", "nome": "Carla (fictícia)",
-     "descricao": "Tem 2.000 cotas do fundo de ações e faz dois resgates parciais, em março e em setembro de 2026."},
+     "descricao": "Tem dois fundos em dólar, de ações e de renda fixa, e faz dois resgates parciais do fundo de ações, em março e em setembro de 2026."},
     {"perfil": "P4", "nome": "Dora (fictícia)",
-     "descricao": "Carteira maior e diversificada: três fundos, em dólar e em euro. Aporta R$ 50.000 por trimestre na renda fixa e resgata parte do fundo europeu em maio de 2026."},
+     "descricao": "Carteira maior, com dois fundos em dólar e um em euro. Aporta R$ 50.000 por trimestre na renda fixa e resgata parte do fundo europeu em maio de 2026."},
+    {"perfil": "P5", "nome": "Elias (fictício)",
+     "descricao": "Carteira mais completa: dois fundos em dólar, um em euro e um em reais. Aporta R$ 10.000 no fundo em reais em fevereiro de 2026."},
 ]
 INICIAIS = {  # (perfil, ativo): cotas em 31/10/2025
     ("P1", "FGL"): D("0"),
     ("P2", "FGL"): D("1000"),
     ("P3", "FGL"): D("2000"),
+    ("P3", "FRF"): D("1500"),
     ("P4", "FGL"): D("3000"),
     ("P4", "FRF"): D("4000"),
     ("P4", "FEU"): D("2000"),
+    ("P5", "FGL"): D("1000"),
+    ("P5", "FRF"): D("1000"),
+    ("P5", "FEU"): D("800"),
+    ("P5", "FBR"): D("3000"),
 }
 
 TARIFA = D("10.00")          # R$ por aporte ou resgate
@@ -132,8 +144,10 @@ def gerar_movimentos(preco, cambio):
             planos.append((du[4], "P1", "FGL", "aporte", D("20000"), "Aporte extra de R$ 20.000 (bônus)"))
         if mes in (1, 4, 7, 10):
             planos.append((du[5], "P4", "FRF", "aporte", D("50000"), "Aporte trimestral de R$ 50.000 na renda fixa"))
+        if (ano, mes) == (2026, 2):
+            planos.append((du[5], "P5", "FBR", "aporte", D("10000"), "Aporte de R$ 10.000 no fundo em reais"))
         if mes in (12, 6):
-            for perf, at in (("P1", "FGL"), ("P2", "FGL"), ("P3", "FGL"), ("P4", "FGL"), ("P4", "FRF"), ("P4", "FEU")):
+            for perf, at in INICIAIS:
                 planos.append((du[9], perf, at, "taxa_em_cotas", CUSTODIA, "Taxa de custódia semestral (0,10% das cotas)"))
         if (ano, mes) == (2026, 3):
             planos.append((du[11], "P3", "FGL", "resgate", D("400"), "Resgate parcial de 400 cotas"))
@@ -142,21 +156,23 @@ def gerar_movimentos(preco, cambio):
         if (ano, mes) == (2026, 9):
             planos.append((du[14], "P3", "FGL", "resgate", D("600"), "Resgate parcial de 600 cotas"))
 
-    ordem = {"P1": 0, "P2": 1, "P3": 2, "P4": 3}
-    ordem_at = {"FGL": 0, "FRF": 1, "FEU": 2}
+    ordem = {"P1": 0, "P2": 1, "P3": 2, "P4": 3, "P5": 4}
+    ordem_at = {"FGL": 0, "FRF": 1, "FEU": 2, "FBR": 3}
     planos.sort(key=lambda x: (x[0], ordem[x[1]], ordem_at[x[2]]))  # estável no mesmo dia
 
     cotas = dict(INICIAIS)
     movs = []
     for n, (d, perf, at, tipo, param, desc) in enumerate(planos, start=1):
-        p, r = preco[at][d], cambio[moeda[at]][d]
+        p = preco[at][d]
+        real = moeda[at] == "BRL"
+        r = UM_REAL if real else cambio[moeda[at]][d]
         if tipo == "aporte":
-            a = r4(r * (1 + SPREAD))
+            a = r if real else r4(r * (1 + SPREAD))
             q = trunca4((param - TARIFA) / (p * a))
             t = TARIFA
             cotas[(perf, at)] += q
         elif tipo == "resgate":
-            a = r4(r * (1 - SPREAD))
+            a = r if real else r4(r * (1 - SPREAD))
             q = param.quantize(Q4)
             t = TARIFA
             cotas[(perf, at)] -= q

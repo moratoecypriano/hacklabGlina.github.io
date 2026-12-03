@@ -14,7 +14,7 @@
 
 Em julho de 2026, a investidora fictícia Ana aporta R$ 21.000 num mês de queda. O saldo dela sobe R$ 18.377,25, mas o resultado do mês é uma **perda de R$ 2.622,75**. Um extrato comum mostra só o saldo maior.
 
-O mesmo acontece ao contrário: a Carla resgata dinheiro em março, o saldo cai R$ 30.763,50, mas a perda real é de R$ 9.571,88. O resto é dinheiro que ela tirou e continua dela.
+O mesmo acontece ao contrário: em setembro, a Carla resgata R$ 32.496,21 e o saldo cai R$ 7.642,30, mas o resultado do mês é um **ganho de R$ 24.853,91**. O dinheiro que ela tirou continua dela.
 
 Este extrato separa, em reais, o que veio de aportes, resgates, variação da cota, variação do câmbio e custos, e prova que as partes somam o total.
 
@@ -40,16 +40,17 @@ Saldo final = Saldo inicial + Aportes − Resgates + Efeito da cota + Efeito do 
 
 As regras completas, com convenções, validações e testes de aceitação, estão em [docs/regras-do-calculo.md](docs/regras-do-calculo.md).
 
-## Os quatro perfis fictícios
+## Os cinco perfis fictícios: uma escada de complexidade
 
 | Perfil | Carteira | Comportamento | O que o caso mostra |
 | --- | --- | --- | --- |
 | Ana | Fundo de ações em dólar | Começa sem cotas, aporta R$ 1.000 por mês e R$ 20.000 extras em julho | Aporte grande num mês de queda não é ganho |
 | Bruno | Fundo de ações em dólar | Tem 1.000 cotas e só mantém | Meses sem movimento; efeito puro da cota e do dólar |
-| Carla | Fundo de ações em dólar | Tem 2.000 cotas e faz dois resgates parciais | Resgate derruba o saldo sem ser perda |
-| Dora | Ações em dólar, renda fixa em dólar e ações em euro | Começa com cerca de R$ 880 mil; aporta R$ 50.000 por trimestre e resgata parte do fundo europeu | Diversificação: em julho o fundo de ações cai 9,70% e a carteira dela cai 1,94% |
+| Carla | Ações e renda fixa em dólar | Faz dois resgates parciais do fundo de ações | Resgate derruba o saldo sem ser perda; dois fundos na mesma moeda |
+| Dora | Ações e renda fixa em dólar, ações em euro | Começa com cerca de R$ 880 mil; aporta R$ 50.000 por trimestre e resgata parte do fundo europeu | Diversificação: em julho o fundo de ações cai 9,70% e a carteira dela cai 1,94% |
+| Elias | Ações e renda fixa em dólar, ações em euro e ações em reais | Aporta R$ 10.000 no fundo em reais em fevereiro | O fundo em reais não tem efeito de câmbio: só a cota explica o resultado dele |
 
-Os três primeiros são os perfis pedidos pelo desafio. A Dora testa uma carteira maior, com duas moedas.
+Ana, Bruno e Carla são os perfis pedidos pelo desafio e continuam simples. A complexidade cresce de um em um: 1, 1, 2, 3 e 4 fundos. Assim a tela da Ana mostra só o essencial, e a do Elias mostra que o mesmo extrato aguenta uma carteira com três moedas.
 
 Ao longo do período há meses em que a cota e o câmbio andam em sentidos opostos (novembro, maio, outubro), em que os dois caem (março) e em que o dólar dispara (setembro).
 
@@ -57,13 +58,13 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 
 | Prova | Situação |
 | --- | --- |
-| Identidade do mês fecha em todos os 48 meses-perfil | Conferida |
-| Planilha-gabarito com 4.120 fórmulas próprias, recalculada sem erros | Feita |
+| Identidade do mês fecha em todos os 60 meses-perfil | Conferida |
+| Planilha-gabarito com 6.600 fórmulas próprias, recalculada sem erros | Feita |
 | Gabarito comparado a um protótipo em frações exatas (terceiro caminho de cálculo) | Diferença máxima de R$ 0,0000005 |
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
-| Motor do site comparado ao gabarito (teste T9): 48 meses de carteira e 72 meses por fundo | Bate ao centavo |
+| Motor do site comparado ao gabarito (teste T9): 60 meses de carteira e 132 meses por fundo | Bate ao centavo |
 | Cenários do "Quebre o extrato" recusam o cálculo e apontam as linhas (T6 a T8) | Testados no motor; botão na interface a fazer |
-| 42 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| 44 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -88,8 +89,8 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 ```
 assets/lina/             Imagens da Lina (© Glina), em WebP
 data/                    Dados fictícios e dicionário das colunas
-  perfis.csv             Os quatro investidores
-  ativos.csv             Os três fundos e suas moedas
+  perfis.csv             Os cinco investidores
+  ativos.csv             Os quatro fundos e suas moedas
   precos.csv             Preço de cada fundo em cada dia útil
   cambios.csv            Dólar e euro em cada dia útil
   movimentos.csv         Aportes, resgates e taxas em cotas
@@ -125,7 +126,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 42 testes: motor, frases e gráficos (Node 20 ou mais recente, sem dependências)
+node --test                               # 44 testes: motor, frases e gráficos (Node 20 ou mais recente, sem dependências)
 ```
 
 ## O que este extrato se recusa a fazer

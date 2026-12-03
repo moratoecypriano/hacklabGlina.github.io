@@ -40,7 +40,7 @@ test("Bruno sem custos e sem movimento: nada de partes zeradas na frase", async 
 test("Carla em março: resgate aparece como retirada, não como perda", async () => {
   const ex = await extrato();
   const f = limpo(frasesDoMes(achar(ex, "P3", "2026-03"), ex.perfis.P3));
-  assert.equal(f.mudou, "O saldo caiu R$ 30.763,50. Você retirou R$ 21.191,62 e perdeu R$ 9.571,88.");
+  assert.equal(f.mudou, "O saldo caiu R$ 41.064,93. Você retirou R$ 21.191,62 e perdeu R$ 19.873,31.");
 });
 
 test("Dora: carteira com duas moedas fala em fundos e câmbio, no plural", async () => {
