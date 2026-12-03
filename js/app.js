@@ -3,7 +3,7 @@
 import { carregarDados } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
 import {
-  frasesDoMes, contaArmada, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
+  leituraDaLina, contaArmada, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
 
@@ -72,7 +72,7 @@ function ligarControles() {
 function desenharMes(perfil, mes) {
   if (mes.status !== "ok") return desenharBloqueado(perfil, mes);
 
-  const f = frasesDoMes(mes, perfil);
+  const leitura = leituraDaLina(mes, perfil);
   const conta = contaArmada(mes);
   const itens = causas(mes, perfil);
   const estrangeiro = saldoEstrangeiro(mes);
@@ -89,24 +89,14 @@ function desenharMes(perfil, mes) {
   if (mes.retorno !== null) {
     const sinalRet = Math.sign(mes.retorno.num());
     const opostos = sinalRet !== 0 && resultado !== 0 && sinalRet !== Math.sign(resultado);
-    retorno = `<p class="retorno">Rendimento ${perfil.carteira.length > 1 ? "da carteira" : "da cota"} em reais no mês: <strong>${percentual(mes.retorno)}</strong>, antes dos custos e sem contar o dinheiro que entrou ou saiu.${
-      opostos ? " O percentual e o resultado em reais apontam em sentidos diferentes: isso acontece quando os custos ou o momento dos aportes e resgates pesam mais que o rendimento." : ""}</p>`;
+    retorno = `<p class="retorno">Rendimento ${perfil.carteira.length > 1 ? "da carteira" : "da cota"} no mês: <strong>${percentual(mes.retorno)}</strong>, sem contar o dinheiro que entrou ou saiu.${
+      opostos ? " O sinal é diferente do resultado em reais por causa dos custos ou do momento em que o dinheiro entrou ou saiu." : ""}</p>`;
   }
 
   const ganhouPerdeu = resultado > 0 ? `<span aria-hidden="true">▲</span> ganhou ${reais(resultado)} no mês`
     : resultado < 0 ? `<span aria-hidden="true">▼</span> perdeu ${reais(resultado)} no mês` : "não ganhou nem perdeu no mês";
 
   return `
-    <section class="narracao" aria-label="Resumo da Lina">
-      <img src="assets/lina/lina-rosto.webp" alt="" width="256" height="256">
-      <div class="balao">
-        <p class="quem">Lina conta o mês de ${esc(primeiroNome(perfil.nome))}</p>
-        <p>${esc(f.quanto)}</p>
-        <p>${esc(f.mudou).replace(/(ganhou|perdeu) (R\$ [\d.,]+)/, `<strong class="${sentido(resultado)}">$1 $2</strong>`)}</p>
-        <p>${esc(f.porque)}</p>
-      </div>
-    </section>
-
     <section class="bloco" aria-labelledby="t-quanto">
       <h2 id="t-quanto">Quanto você tem</h2>
       <p class="saldo-valor">${reais(centavos(mes.exibido.saldoFinal))}</p>
@@ -116,42 +106,65 @@ function desenharMes(perfil, mes) {
 
     <section class="bloco" aria-labelledby="t-mudou">
       <h2 id="t-mudou">O que mudou</h2>
-      <div class="conta">
-        ${conta.linhas.map((l) => linhaConta(l)).join("")}
-        ${linhaConta(conta.total, `conta-total ${sentido(conta.total.valor)}`)}
-        ${conta.temMovimento ? "" : `<p class="conta-sem-movimento">Você não colocou nem retirou dinheiro. A variação do saldo é o seu resultado do mês.</p>`}
+      <div class="mudou-grade">
+        <div class="conta">
+          ${conta.linhas.map((l) => linhaConta(l)).join("")}
+          ${linhaConta(conta.total, `conta-total ${sentido(conta.total.valor)}`)}
+        </div>
+        <aside class="lina" aria-label="O que a Lina diz">
+          <img src="assets/lina/lina-rosto.webp" alt="" width="256" height="256">
+          <div class="balao">
+            <p class="quem">Lina</p>
+            ${leitura.map((t) => `<p>${esc(t)}</p>`).join("")}
+          </div>
+        </aside>
       </div>
     </section>
 
     <section class="bloco" aria-labelledby="t-porque">
       <h2 id="t-porque">Por quê</h2>
       ${cascata(mes, perfil)}
-      <ul class="causas">
-        ${itens.map((c) => `
-          <li class="${c.soCambio ? "linha-cambio" : ""}">
-            <span>${c.soCambio ? ICONES.cambio : ""}${esc(c.rotulo)}${c.valor && !c.semEfeito ? ` <span class="efeito ${sentido(c.valor)}">${c.valor > 0 ? "ajudou" : "atrapalhou"}</span>` : ""}${c.soCambio ? ' <span class="so-cambio">só câmbio</span>' : ""}</span>
-            <span class="valor ${c.semEfeito ? "" : sentido(c.valor)}">${c.valor ? reaisComSinal(c.valor) : reais(0)}</span>
-            <span class="explica">${esc(c.explica)}</span>
-          </li>`).join("")}
-      </ul>
       ${retorno}
+      <details class="recolhivel-pequeno">
+        <summary>O que é cada linha</summary>
+        <dl class="explicacoes">
+          ${itens.map((c) => `<div><dt>${c.soCambio ? ICONES.cambio : ""}${esc(c.rotulo)}${c.soCambio ? ' <span class="so-cambio">só câmbio</span>' : ""}</dt><dd>${esc(c.explica)}</dd></div>`).join("")}
+        </dl>
+      </details>
     </section>
 
-    <section class="bloco" aria-labelledby="t-fundos">
-      <h2 id="t-fundos">${perfil.carteira.length > 1 ? "Cada fundo no mês" : "O fundo no mês"}</h2>
+    <details class="bloco secao-recolhivel">
+      <summary><h2>${perfil.carteira.length > 1 ? "Cada fundo no mês" : "O fundo no mês"}</h2><span class="previa">${esc(previaFundos(perfil))}</span></summary>
       ${fundos(mes, perfil)}
-    </section>
+    </details>
 
     ${desenharPanorama(perfil)}`;
 }
 
+function previaFundos(perfil) {
+  const nomes = { USD: "dólar", EUR: "euro", BRL: "reais" };
+  if (perfil.carteira.length === 1) return `${perfil.carteira[0].nome.replace(/\s*\(.*\)$/, "")}, em ${nomes[perfil.carteira[0].moeda]}`;
+  const porMoeda = {};
+  for (const a of perfil.carteira) porMoeda[a.moeda] = (porMoeda[a.moeda] ?? 0) + 1;
+  if (Object.keys(porMoeda).length === 1) return `${perfil.carteira.length} fundos em ${nomes[perfil.carteira[0].moeda]}`;
+  const partes = Object.entries(porMoeda).map(([m, n]) => `${n} em ${nomes[m]}`);
+  return `${perfil.carteira.length} fundos: ${partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes[partes.length - 1]}` : partes[0]}`;
+}
+
 function desenharPanorama(perfil) {
   return `
-    <section class="bloco" aria-labelledby="t-ano">
-      <h2 id="t-ano">Os 12 meses</h2>
+    <details class="bloco secao-recolhivel">
+      <summary><h2>Os 12 meses</h2><span class="previa">${esc(previaPeriodo(perfil))}</span></summary>
       <p class="resumo-periodo">${esc(resumoPeriodo(perfil))}</p>
       ${panorama(perfil, estado.mes)}
-    </section>`;
+    </details>`;
+}
+
+function previaPeriodo(perfil) {
+  const p = perfil.periodo;
+  if (p.status !== "ok") return "não dá para somar: há mês não calculado";
+  const r = centavos(p.valores.resultado.fixo(2));
+  return r > 0 ? `ganhou ${reais(r)} no período` : r < 0 ? `perdeu ${reais(r)} no período` : "não ganhou nem perdeu no período";
 }
 
 function desenharBloqueado(perfil, mes) {

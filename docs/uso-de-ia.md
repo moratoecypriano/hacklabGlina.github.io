@@ -14,3 +14,4 @@ Registro contínuo, base para a declaração exigida no item 9.2 (vii) do edital
 O extrato publicado não usa IA em tempo de execução: as frases saem de modelos fixos preenchidos pelo motor de cálculo.
 | 03/12/2026 | Claude (Anthropic) | Ajustes pedidos pela equipe (nome Conta Aberta, setas, marca do câmbio, cores de ganho e perda, visão por fundo); gráficos da etapa 6 e validação das cores para daltonismo | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Escada de complexidade das carteiras (ideia da equipe): Carla com dois fundos em dólar, novo perfil Elias com fundo em reais; regeneração do gabarito e dos testes | A preencher |
+| 03/12/2026 | Claude (Anthropic) | Nova diagramação pedida pela equipe: saldo primeiro, leitura da Lina ao lado da conta sem repetir números, custos simplificados, seções recolhíveis | A preencher |

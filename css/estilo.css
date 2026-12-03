@@ -52,7 +52,7 @@ body {
 .pular { position: absolute; left: -999px; top: 0; }
 .pular:focus { left: 1rem; top: 1rem; background: var(--superficie); padding: .5rem .75rem; z-index: 10; }
 
-.topo, main, .rodape { max-width: 44rem; margin: 0 auto; padding: 0 1rem; }
+.topo, main, .rodape { max-width: 52rem; margin: 0 auto; padding: 0 1rem; }
 
 /* ------------------------------------------------------------- topo */
 .topo { padding-top: 1.5rem; }
@@ -79,7 +79,7 @@ body {
 .mes-controle select { padding: .4rem .6rem; }
 
 /* ------------------------------------------------------------- narração */
-main { padding-bottom: 2rem; outline: none; }
+main { padding-bottom: 2rem; padding-top: 1.25rem; outline: none; }
 
 .narracao { display: grid; grid-template-columns: 4.5rem 1fr; gap: .9rem; align-items: start; margin: 1.25rem 0 1.75rem; }
 .narracao img { width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--petroleo-claro); }
@@ -165,7 +165,7 @@ main { padding-bottom: 2rem; outline: none; }
 .ponte { margin: 0 0 1rem; max-width: 34rem; }
 .ponte-linha { display: grid; grid-template-columns: minmax(6.5rem, 9.5rem) 1fr auto; gap: .6rem; align-items: center; padding: .3rem 0; }
 .ponte-rotulo { font-size: .92rem; }
-.ponte-trilho { position: relative; height: 1.5rem; }
+.ponte-trilho { position: relative; height: 1.5rem; margin: 0 .35rem; }
 .ponte-zero { position: absolute; top: -.3rem; bottom: -.3rem; width: 1.5px; background: var(--tinta-suave); }
 .barra { position: absolute; top: .2rem; bottom: .2rem; border-radius: 4px; }
 .barra.ganho { background: var(--ganho); }
@@ -221,6 +221,31 @@ main { padding-bottom: 2rem; outline: none; }
 .como-tabela caption { text-align: left; font-size: .85rem; color: var(--tinta-suave); padding-bottom: .4rem; }
 .como-tabela th, .como-tabela td { padding: .35rem .5rem; border-bottom: 1px solid var(--borda); text-align: right; white-space: nowrap; }
 .como-tabela th[scope="row"], .como-tabela thead th:first-child { text-align: left; font-weight: 600; }
+
+/* ------------------------------------------------------------- O que mudou + Lina */
+.mudou-grade { display: grid; grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.lina { display: grid; grid-template-columns: 3.5rem 1fr; gap: .75rem; align-items: start; }
+.lina img { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--petroleo-claro); }
+.lina .balao { padding: .8rem 1rem; font-size: .98rem; }
+
+/* ------------------------------------------------------------- seções recolhíveis */
+.secao-recolhivel { border-top: 1.5px solid var(--borda); padding-top: .4rem; }
+.secao-recolhivel > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .8rem; padding: .4rem 0; }
+.secao-recolhivel > summary::-webkit-details-marker { display: none; }
+.secao-recolhivel > summary::before { content: "▸"; color: var(--petroleo); width: 1rem; display: inline-block; transition: transform .15s; }
+.secao-recolhivel[open] > summary::before { transform: rotate(90deg); }
+.secao-recolhivel > summary h2 { display: inline; margin: 0; }
+.secao-recolhivel .previa { color: var(--tinta-suave); font-size: .92rem; }
+.secao-recolhivel[open] > summary { margin-bottom: .6rem; }
+.recolhivel-pequeno summary { cursor: pointer; color: var(--petroleo); font-size: .95rem; }
+.explicacoes { margin: .5rem 0 0; max-width: 34rem; }
+.explicacoes div { padding: .35rem 0; }
+.explicacoes dt { font-weight: 600; }
+.explicacoes dd { margin: 0; color: var(--tinta-suave); font-size: .92rem; }
+
+@media (max-width: 44rem) {
+  .mudou-grade { grid-template-columns: 1fr; }
+}
 
 @media (max-width: 30rem) {
   .ponte-linha { grid-template-columns: 6.2rem 1fr auto; gap: .45rem; }

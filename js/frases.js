@@ -109,6 +109,49 @@ export function causas(mes, perfil) {
     { chave: "efeitoCambio", rotulo: `Variação ${nomeDoCambio(perfil.carteira).replace(/^o /, "do ")}`, valor: e.efeitoCambio, soCambio: true,
       explica: "A parte que vem só da moeda estrangeira subir ou cair frente ao real, e não do fundo." },
     { chave: "custos", rotulo: "Custos", valor: -e.custos, semEfeito: true,
-      explica: "Tarifas, diferença de câmbio na compra ou venda e taxa de custódia." },
+      explica: "O que você pagou no mês para investir, como tarifas e taxas." },
   ];
+}
+
+/**
+ * A leitura da Lina: duas frases que interpretam o mês sem repetir os números da tela.
+ * 1) o saldo mudou por causa do dinheiro que entrou ou saiu, ou do mercado;
+ * 2) o que mais pesou no resultado.
+ */
+export function leituraDaLina(mes, perfil) {
+  const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
+  const delta = e.saldoFinal - e.saldoInicial;
+  const r = e.resultado;
+  const frases = [];
+
+  if (!e.aportes && !e.resgates) {
+    frases.push("Você não colocou nem retirou dinheiro: tudo o que mudou veio do mercado e dos custos.");
+  } else if (e.aportes && e.resgates) {
+    frases.push(`Parte da variação do saldo é dinheiro que entrou e saiu; sem ele, você ${r > 0 ? "ganhou" : r < 0 ? "perdeu" : "ficou no zero a zero"}.`);
+  } else {
+    const colocou = Boolean(e.aportes);
+    const acao = colocou ? "colocou" : "retirou";
+    if (delta !== 0 && r !== 0 && Math.sign(delta) !== Math.sign(r)) {
+      frases.push(`O saldo ${delta > 0 ? "subiu" : "caiu"} porque você ${acao} dinheiro, não porque o investimento ${delta > 0 ? "rendeu" : "perdeu"}.`);
+    } else if (r === 0) {
+      frases.push(`A mudança do saldo é só o dinheiro que você ${acao}: o investimento ficou no zero a zero.`);
+    } else {
+      frases.push(`Parte da ${delta > 0 ? "alta" : "queda"} do saldo é o dinheiro que você ${acao}; o resto foi ${r > 0 ? "ganho" : "perda"} do investimento.`);
+    }
+  }
+
+  const varios = perfil.carteira.length > 1;
+  const cambio = nomeDoCambio(perfil.carteira);
+  const candidatos = [
+    { valor: e.efeitoAtivo, texto: e.efeitoAtivo > 0 ? (varios ? "a alta dos fundos" : "a alta da cota") : (varios ? "a queda dos fundos" : "a queda da cota") },
+    { valor: e.efeitoCambio, texto: cambio === "o câmbio"
+      ? (e.efeitoCambio > 0 ? "o câmbio a seu favor" : "o câmbio contra você")
+      : `${e.efeitoCambio > 0 ? "a alta" : "a queda"} ${cambio.replace(/^o /, "do ")}` },
+    { valor: -e.custos, texto: "os custos" },
+  ].filter((c) => c.valor !== 0);
+  if (candidatos.length) {
+    const maior = candidatos.reduce((a, b) => (Math.abs(b.valor) > Math.abs(a.valor) ? b : a));
+    frases.push(`O que mais pesou ${maior.texto === "os custos" ? "foram" : "foi"} ${maior.texto}.`);
+  }
+  return frases;
 }

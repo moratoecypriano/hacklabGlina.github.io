@@ -49,3 +49,22 @@ test("Dora: carteira com duas moedas fala em fundos e câmbio, no plural", async
   assert.match(f.quanto, /US\$ .+ e € /);
   assert.match(f.porque, /^Os fundos (ajudaram|atrapalharam) .+o câmbio/);
 });
+
+test("leitura da Lina: interpreta sem repetir valores", async () => {
+  const { leituraDaLina } = await import("../js/frases.js");
+  const ex = await extrato();
+  const ler = (p, m) => leituraDaLina(achar(ex, p, m), ex.perfis[p]);
+  assert.deepEqual(ler("P1", "2026-07"), [
+    "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu.",
+    "O que mais pesou foi a queda da cota.",
+  ]);
+  assert.equal(ler("P3", "2026-09")[0], "O saldo caiu porque você retirou dinheiro, não porque o investimento perdeu.");
+  assert.equal(ler("P3", "2026-09")[1], "O que mais pesou foi a alta do dólar.");
+  assert.match(ler("P2", "2026-01")[0], /^Você não colocou nem retirou dinheiro/);
+  assert.match(ler("P3", "2026-03")[0], /^Parte da queda do saldo é o dinheiro que você retirou; o resto foi perda/);
+  for (const p of Object.values(ex.perfis)) {
+    for (const m of p.meses) {
+      for (const frase of leituraDaLina(m, p)) assert.doesNotMatch(frase, /R\$/, `${p.perfil} ${m.mes}`);
+    }
+  }
+});

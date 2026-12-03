@@ -58,7 +58,7 @@ export function cascata(mes, perfil) {
   return `
     <figure class="ponte" role="group" aria-label="${esc(resumo)}">
       ${linhas}
-      <figcaption>Barras à direita da linha somam ao saldo; à esquerda, tiram. A barra listrada é só o efeito do câmbio. Os mesmos números estão na lista abaixo.</figcaption>
+      <figcaption>Barras para a direita somam ao saldo; para a esquerda, tiram. A barra listrada é só o efeito do câmbio.</figcaption>
     </figure>`;
 }
 
