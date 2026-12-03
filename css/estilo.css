@@ -1,4 +1,4 @@
-/* Extrato com prova. Paleta tirada da Lina: macacão azul-petróleo, óculos laranja queimado. */
+/* Conta Aberta. Paleta tirada da Lina: macacão azul-petróleo, óculos laranja queimado. */
 
 :root {
   --fundo: #e9f0f0;
@@ -8,8 +8,10 @@
   --petroleo: #1f5f6b;
   --petroleo-claro: #d5e5e7;
   --laranja: #b9541a;
-  --ganho: #1b6a4c;
-  --perda: #8f2846;
+  --ganho: #155e43;          /* texto e barra de ganho */
+  --perda: #a3243f;          /* texto de perda (contraste para texto) */
+  --perda-barra: #e0667c;    /* barra de perda: par validado para daltonismo com o verde */
+  --dinheiro: #a9c3c8;       /* dinheiro que entrou ou saiu: não é ganho nem perda */
   --borda: #c3d3d5;
   --raio: 14px;
   color-scheme: light;
@@ -24,8 +26,10 @@
     --petroleo: #7cc0cb;
     --petroleo-claro: #21414a;
     --laranja: #f0955c;
-    --ganho: #6fd3a8;
+    --ganho: #7ee0b4;
     --perda: #f397b2;
+    --perda-barra: #c04a66;
+    --dinheiro: #3d6670;
     --borda: #2d4a52;
     color-scheme: dark;
   }
@@ -143,7 +147,84 @@ main { padding-bottom: 2rem; outline: none; }
 .rodape { border-top: 1px solid var(--borda); padding-top: 1rem; padding-bottom: 2rem; font-size: .85rem; color: var(--tinta-suave); }
 .rodape a { color: var(--petroleo); }
 
+/* ------------------------------------------------------------- ícones e cores de resultado */
+.icone { width: 1.15em; height: 1.15em; vertical-align: -.2em; margin-right: .35em; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--petroleo); }
+.ganho { color: var(--ganho); }
+.perda { color: var(--perda); }
+.saldo-resultado { margin: .35rem 0 0; font-weight: 600; font-size: 1.1rem; }
+.balao strong.ganho, .balao strong.perda { font-weight: 700; }
+
+.so-cambio {
+  display: inline-block; font-size: .78rem; padding: .05rem .45rem; border-radius: 999px; vertical-align: .1em;
+  border: 1.5px solid var(--petroleo); color: var(--petroleo);
+  background: repeating-linear-gradient(135deg, transparent 0 4px, var(--petroleo-claro) 4px 7px);
+}
+
+/* ------------------------------------------------------------- ponte (cascata horizontal) */
+.ponte { margin: 0 0 1rem; max-width: 34rem; }
+.ponte-linha { display: grid; grid-template-columns: minmax(6.5rem, 9.5rem) 1fr auto; gap: .6rem; align-items: center; padding: .3rem 0; }
+.ponte-rotulo { font-size: .92rem; }
+.ponte-trilho { position: relative; height: 1.5rem; }
+.ponte-zero { position: absolute; top: -.3rem; bottom: -.3rem; width: 1.5px; background: var(--tinta-suave); }
+.barra { position: absolute; top: .2rem; bottom: .2rem; border-radius: 4px; }
+.barra.ganho { background: var(--ganho); }
+.barra.perda { background: var(--perda-barra); }
+.barra.dinheiro { background: var(--dinheiro); }
+.barra.zero { background: var(--borda); }
+.barra.listrada { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(255,255,255,.55) 4px 7px); }
+.barra.total { background-color: var(--tinta); top: .1rem; bottom: .1rem; }
+.ponte-total { border-top: 1.5px solid var(--borda); margin-top: .25rem; padding-top: .5rem; font-weight: 700; }
+.ponte-valor { font-variant-numeric: tabular-nums; font-size: .92rem; white-space: nowrap; text-align: right; min-width: 6.5rem; }
+.ponte figcaption { font-size: .82rem; color: var(--tinta-suave); margin-top: .5rem; }
+
+.causas .valor.perda { color: var(--perda); }
+
+/* ------------------------------------------------------------- fundos */
+.fundos { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; max-width: 34rem; }
+.fundo { background: var(--superficie); border: 1.5px solid var(--borda); border-radius: var(--raio); padding: .85rem 1rem; }
+.fundo h3 { margin: 0 0 .5rem; font-size: 1rem; }
+.fundo dl { margin: 0; display: grid; gap: .3rem; }
+.fundo dl div { display: grid; grid-template-columns: 1fr auto; gap: 1rem; }
+.fundo dt { color: var(--tinta-suave); font-size: .92rem; }
+.fundo dd { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ------------------------------------------------------------- 12 meses */
+.resumo-periodo { margin: 0 0 .9rem; max-width: 36rem; }
+.panorama { max-width: 36rem; }
+.colunas { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.coluna { display: grid; grid-template-rows: 4.5rem 4.5rem auto; text-decoration: none; color: inherit; border-radius: 6px; padding: 2px 0; }
+.coluna:hover { background: var(--petroleo-claro); }
+.coluna.atual { background: var(--petroleo-claro); outline: 2px solid var(--petroleo); }
+.metade { position: relative; display: flex; flex-direction: column; align-items: center; }
+.metade.cima { justify-content: flex-end; border-bottom: 1.5px solid var(--tinta-suave); }
+.metade.baixo { justify-content: flex-start; }
+.barra-mes { width: 62%; min-height: 2px; }
+.metade.cima .barra-mes { border-radius: 4px 4px 0 0; }
+.metade.baixo .barra-mes { border-radius: 0 0 4px 4px; }
+.barra-mes.ganho { background: var(--ganho); }
+.barra-mes.perda { background: var(--perda-barra); }
+.barra-mes.nada { height: 100%; width: 62%; background: repeating-linear-gradient(135deg, transparent 0 3px, var(--borda) 3px 5px); }
+.marca-oposto { display: inline-block; width: .7rem; height: .7rem; background: var(--laranja); transform: rotate(45deg); margin: .3rem auto; }
+.legenda-panorama .marca-oposto { margin: 0 .45rem 0 .1rem; vertical-align: .05em; width: .6rem; height: .6rem; }
+.rotulo-mes { font-size: .72rem; text-align: center; color: var(--tinta-suave); padding-top: .2rem; line-height: 1.2; }
+.rotulo-mes .ano { display: block; font-size: .65rem; }
+.legenda-panorama { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .85rem; color: var(--tinta-suave); margin: .7rem 0; }
+.amostra { display: inline-block; width: .8rem; height: .8rem; border-radius: 3px; margin-right: .4rem; vertical-align: -.05em; }
+.amostra.ganho { background: var(--ganho); }
+.amostra.perda { background: var(--perda-barra); }
+
+.como-tabela summary { cursor: pointer; color: var(--petroleo); font-size: .95rem; }
+.tabela-rolagem { overflow-x: auto; margin-top: .6rem; }
+.como-tabela table { border-collapse: collapse; font-size: .88rem; width: 100%; min-width: 32rem; font-variant-numeric: tabular-nums; }
+.como-tabela caption { text-align: left; font-size: .85rem; color: var(--tinta-suave); padding-bottom: .4rem; }
+.como-tabela th, .como-tabela td { padding: .35rem .5rem; border-bottom: 1px solid var(--borda); text-align: right; white-space: nowrap; }
+.como-tabela th[scope="row"], .como-tabela thead th:first-child { text-align: left; font-weight: 600; }
+
 @media (max-width: 30rem) {
+  .ponte-linha { grid-template-columns: 6.2rem 1fr auto; gap: .45rem; }
+  .ponte-valor { min-width: 0; font-size: .85rem; }
+  .coluna { grid-template-rows: 3.5rem 3.5rem auto; }
   .narracao { grid-template-columns: 3.25rem 1fr; gap: .7rem; }
   .narracao img { width: 3.25rem; height: 3.25rem; }
   .bloqueado { grid-template-columns: 4rem 1fr; }

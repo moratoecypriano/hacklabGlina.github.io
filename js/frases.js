@@ -90,9 +90,9 @@ const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 export function contaArmada(mes) {
   const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
   const delta = e.saldoFinal - e.saldoInicial;
-  const linhas = [{ rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta }];
-  if (e.aportes) linhas.push({ rotulo: "Você colocou", valor: -e.aportes, nota: "dinheiro seu, não é ganho" });
-  if (e.resgates) linhas.push({ rotulo: "Você retirou", valor: e.resgates, nota: "dinheiro seu, não é perda" });
+  const linhas = [{ tipo: "saldo", rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta }];
+  if (e.aportes) linhas.push({ tipo: "entrada", rotulo: "Você colocou", valor: -e.aportes, nota: "dinheiro seu, não é ganho" });
+  if (e.resgates) linhas.push({ tipo: "saida", rotulo: "Você retirou", valor: e.resgates, nota: "dinheiro seu, não é perda" });
   const total = {
     rotulo: e.resultado > 0 ? "Você ganhou" : e.resultado < 0 ? "Você perdeu" : "Você não ganhou nem perdeu",
     valor: e.resultado,
@@ -106,8 +106,8 @@ export function causas(mes, perfil) {
   return [
     { chave: "efeitoAtivo", rotulo: perfil.carteira.length > 1 ? "Variação dos fundos" : "Variação da cota", valor: e.efeitoAtivo,
       explica: perfil.carteira.length > 1 ? "Quanto os fundos subiram ou caíram na moeda de cada um." : "Quanto o fundo subiu ou caiu na moeda dele." },
-    { chave: "efeitoCambio", rotulo: `Variação ${nomeDoCambio(perfil.carteira).replace(/^o /, "do ")}`, valor: e.efeitoCambio,
-      explica: "Quanto a moeda estrangeira subiu ou caiu em relação ao real." },
+    { chave: "efeitoCambio", rotulo: `Variação ${nomeDoCambio(perfil.carteira).replace(/^o /, "do ")}`, valor: e.efeitoCambio, soCambio: true,
+      explica: "A parte que vem só da moeda estrangeira subir ou cair frente ao real, e não do fundo." },
     { chave: "custos", rotulo: "Custos", valor: -e.custos, semEfeito: true,
       explica: "Tarifas, diferença de câmbio na compra ou venda e taxa de custódia." },
   ];

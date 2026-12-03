@@ -1,10 +1,11 @@
-// Interface do Extrato com prova: lê os dados, roda o motor e desenha a primeira tela.
+// Interface do Conta Aberta: lê os dados, roda o motor e desenha o extrato do mês.
 
 import { carregarDados } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
 import {
   frasesDoMes, contaArmada, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
 } from "./frases.js";
+import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
 
 const PADRAO = { perfil: "P1", mes: "2026-07" }; // abre no caso que melhor mostra o problema
 const estado = { ...PADRAO };
@@ -14,6 +15,7 @@ const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const datasLegiveis = (s) => String(s).replace(/(\d{4})-(\d{2})-(\d{2})/g, (_, a, m, d) => `${d}/${m}/${a}`);
 const primeiroNome = (nome) => nome.replace(/\s*\(.*\)$/, "");
+const sentido = (c) => (c > 0 ? "ganho" : c < 0 ? "perda" : "");
 
 // ------------------------------------------------------------------ estado na URL (#P1-2026-07)
 function lerEndereco() {
@@ -75,11 +77,10 @@ function desenharMes(perfil, mes) {
   const itens = causas(mes, perfil);
   const estrangeiro = saldoEstrangeiro(mes);
   const resultado = centavos(mes.exibido.resultado);
-  const classeTotal = conta.total.valor < 0 ? "perda" : conta.total.valor > 0 ? "ganho" : "";
 
   const linhaConta = (l, extra = "") => `
     <div class="conta-linha ${extra}">
-      <span class="rotulo">${esc(l.rotulo)}</span>
+      <span class="rotulo">${l.tipo === "entrada" || l.tipo === "saida" ? ICONES[l.tipo] : ""}${esc(l.rotulo)}</span>
       <span class="valor">${reaisComSinal(l.valor)}</span>
       ${l.nota ? `<span class="nota">${esc(l.nota)}</span>` : ""}
     </div>`;
@@ -92,13 +93,16 @@ function desenharMes(perfil, mes) {
       opostos ? " O percentual e o resultado em reais apontam em sentidos diferentes: isso acontece quando os custos ou o momento dos aportes e resgates pesam mais que o rendimento." : ""}</p>`;
   }
 
+  const ganhouPerdeu = resultado > 0 ? `<span aria-hidden="true">▲</span> ganhou ${reais(resultado)} no mês`
+    : resultado < 0 ? `<span aria-hidden="true">▼</span> perdeu ${reais(resultado)} no mês` : "não ganhou nem perdeu no mês";
+
   return `
     <section class="narracao" aria-label="Resumo da Lina">
       <img src="assets/lina/lina-rosto.webp" alt="" width="256" height="256">
       <div class="balao">
         <p class="quem">Lina conta o mês de ${esc(primeiroNome(perfil.nome))}</p>
         <p>${esc(f.quanto)}</p>
-        <p>${esc(f.mudou)}</p>
+        <p>${esc(f.mudou).replace(/(ganhou|perdeu) (R\$ [\d.,]+)/, `<strong class="${sentido(resultado)}">$1 $2</strong>`)}</p>
         <p>${esc(f.porque)}</p>
       </div>
     </section>
@@ -106,6 +110,7 @@ function desenharMes(perfil, mes) {
     <section class="bloco" aria-labelledby="t-quanto">
       <h2 id="t-quanto">Quanto você tem</h2>
       <p class="saldo-valor">${reais(centavos(mes.exibido.saldoFinal))}</p>
+      <p class="saldo-resultado ${sentido(resultado)}">${ganhouPerdeu}</p>
       <p class="saldo-extra">em ${dataCurta(mes.fechamento)}${estrangeiro ? `, o mesmo que ${esc(estrangeiro)}` : ""}</p>
     </section>
 
@@ -113,22 +118,39 @@ function desenharMes(perfil, mes) {
       <h2 id="t-mudou">O que mudou</h2>
       <div class="conta">
         ${conta.linhas.map((l) => linhaConta(l)).join("")}
-        ${conta.temMovimento ? linhaConta(conta.total, `conta-total ${classeTotal}`) : ""}
+        ${linhaConta(conta.total, `conta-total ${sentido(conta.total.valor)}`)}
         ${conta.temMovimento ? "" : `<p class="conta-sem-movimento">Você não colocou nem retirou dinheiro. A variação do saldo é o seu resultado do mês.</p>`}
       </div>
     </section>
 
     <section class="bloco" aria-labelledby="t-porque">
       <h2 id="t-porque">Por quê</h2>
+      ${cascata(mes, perfil)}
       <ul class="causas">
         ${itens.map((c) => `
-          <li>
-            <span>${esc(c.rotulo)}${c.valor && !c.semEfeito ? ` <span class="efeito ${c.valor > 0 ? "ajudou" : "atrapalhou"}">${c.valor > 0 ? "ajudou" : "atrapalhou"}</span>` : ""}</span>
-            <span class="valor">${c.valor ? reaisComSinal(c.valor) : reais(0)}</span>
+          <li class="${c.soCambio ? "linha-cambio" : ""}">
+            <span>${c.soCambio ? ICONES.cambio : ""}${esc(c.rotulo)}${c.valor && !c.semEfeito ? ` <span class="efeito ${sentido(c.valor)}">${c.valor > 0 ? "ajudou" : "atrapalhou"}</span>` : ""}${c.soCambio ? ' <span class="so-cambio">só câmbio</span>' : ""}</span>
+            <span class="valor ${c.semEfeito ? "" : sentido(c.valor)}">${c.valor ? reaisComSinal(c.valor) : reais(0)}</span>
             <span class="explica">${esc(c.explica)}</span>
           </li>`).join("")}
       </ul>
       ${retorno}
+    </section>
+
+    <section class="bloco" aria-labelledby="t-fundos">
+      <h2 id="t-fundos">${perfil.carteira.length > 1 ? "Cada fundo no mês" : "O fundo no mês"}</h2>
+      ${fundos(mes, perfil)}
+    </section>
+
+    ${desenharPanorama(perfil)}`;
+}
+
+function desenharPanorama(perfil) {
+  return `
+    <section class="bloco" aria-labelledby="t-ano">
+      <h2 id="t-ano">Os 12 meses</h2>
+      <p class="resumo-periodo">${esc(resumoPeriodo(perfil))}</p>
+      ${panorama(perfil, estado.mes)}
     </section>`;
 }
 
@@ -151,7 +173,8 @@ function desenharBloqueado(perfil, mes) {
         </ul>
         ${declarado}
       </div>
-    </section>`;
+    </section>
+    ${desenharPanorama(perfil)}`;
 }
 
 // ------------------------------------------------------------------ ciclo
@@ -161,7 +184,6 @@ function atualizar() {
   const perfil = extrato.perfis[estado.perfil];
   const mes = perfil.meses.find((m) => m.mes === estado.mes);
   $("#extrato").innerHTML = desenharMes(perfil, mes);
-  document.title = `${nomeDoMes(mes.mes)}, ${primeiroNome(perfil.nome)} · Extrato com prova`;
 }
 
 async function iniciar() {

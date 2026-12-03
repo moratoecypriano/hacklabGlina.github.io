@@ -12,3 +12,4 @@ Registro contínuo, base para a declaração exigida no item 9.2 (vii) do edital
 | 03/12/2026 | Claude (Anthropic) | Primeira tela: frases da Lina, conta armada, seletor de perfil e mês, estado de mês bloqueado, capturas de tela para revisão | A preencher |
 
 O extrato publicado não usa IA em tempo de execução: as frases saem de modelos fixos preenchidos pelo motor de cálculo.
+| 03/12/2026 | Claude (Anthropic) | Ajustes pedidos pela equipe (nome Conta Aberta, setas, marca do câmbio, cores de ganho e perda, visão por fundo); gráficos da etapa 6 e validação das cores para daltonismo | A preencher |

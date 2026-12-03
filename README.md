@@ -1,10 +1,10 @@
-# Extrato com prova
+# Conta Aberta
 
 [![testes](https://github.com/moratoecypriano/moratoecypriano.github.io/actions/workflows/testes.yml/badge.svg)](https://github.com/moratoecypriano/moratoecypriano.github.io/actions/workflows/testes.yml)
 
 **Hacklab Glina 2026 · Desafio 3: Extrato que qualquer um entende**
 
-Um extrato de investimento internacional que uma pessoa sem formação financeira entende em 30 segundos: quanto tem, o que mudou e por quê. Cada número abre a conta e as linhas de dados que o produziram. Quando falta um dado, o extrato não inventa: mostra "não foi possível calcular" e o motivo.
+**Conta Aberta** é um extrato de investimento internacional que uma pessoa sem formação financeira entende em 30 segundos: quanto tem, o que mudou e por quê. Cada número abre a conta e as linhas de dados que o produziram. Quando falta um dado, o extrato não inventa: mostra "não foi possível calcular" e o motivo.
 
 **Demo:** https://moratoecypriano.github.io (abre no julho da Ana; cada perfil e mês tem endereço próprio, como `#P4-2026-07`)
 
@@ -17,6 +17,15 @@ Em julho de 2026, a investidora fictícia Ana aporta R$ 21.000 num mês de queda
 O mesmo acontece ao contrário: a Carla resgata dinheiro em março, o saldo cai R$ 30.763,50, mas a perda real é de R$ 9.571,88. O resto é dinheiro que ela tirou e continua dela.
 
 Este extrato separa, em reais, o que veio de aportes, resgates, variação da cota, variação do câmbio e custos, e prova que as partes somam o total.
+
+## O que a página mostra
+
+- **A Lina conta o mês em três frases:** quanto você tem, o que mudou e por quê.
+- **Conta armada:** o saldo subiu, menos o que você colocou, igual ao que você ganhou ou perdeu. Setas marcam o dinheiro que entrou e saiu.
+- **Ponte do mês:** barras do que entrou, do que a cota e o câmbio mudaram e dos custos. O efeito do câmbio aparece listrado e com a etiqueta "só câmbio".
+- **Cada fundo no mês:** quanto a cota variou na moeda dela, quanto a moeda variou frente ao real e o resultado em reais.
+- **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
+- **Ganho em verde, perda em vermelho**, sempre com ▲▼ e as palavras "ganhou" e "perdeu". O par de cores foi validado para daltonismo.
 
 ## Como cada mês é explicado
 
@@ -54,7 +63,7 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 48 meses de carteira e 72 meses por fundo | Bate ao centavo |
 | Cenários do "Quebre o extrato" recusam o cálculo e apontam as linhas (T6 a T8) | Testados no motor; botão na interface a fazer |
-| 38 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| 42 testes automáticos rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -69,8 +78,9 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 3. Gabarito independente | Feita |
 | 4. Motor de cálculo e testes | Feita |
 | 5. Primeira tela | Feita |
-| 6. Gráfico e tabela | Próxima |
-| 7 e 8. Provas, perguntas e acessibilidade | A fazer |
+| 6. Gráficos e tabela | Feita |
+| 7. Mostre a conta, perguntas e "Quebre o extrato" | Próxima |
+| 8. Acessibilidade | A fazer |
 | 9 e 10. Teste com pessoas e ajustes | A fazer |
 
 ## Estrutura
@@ -93,6 +103,7 @@ js/
   dados.js               Leitura dos CSVs e cenários de quebra
   motor.js               Validações, decomposição, retorno e provas
   frases.js              Frases da Lina e conta armada, a partir de modelos fixos
+  graficos.js            Ponte do mês, fundos e panorama dos 12 meses, em HTML acessível
   app.js                 Interface da página
 css/estilo.css           Estilo, com modo escuro
 tests/                   Testes automáticos (node --test)
@@ -114,7 +125,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 38 testes do motor e das frases (Node 20 ou mais recente, sem dependências)
+node --test                               # 42 testes: motor, frases e gráficos (Node 20 ou mais recente, sem dependências)
 ```
 
 ## O que este extrato se recusa a fazer
