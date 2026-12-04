@@ -1,0 +1,11 @@
+id,mes,texto,confere
+NOT-01,2025-12,"Fim de ano: empresas mandam lucros para as matrizes no exterior, e a procura por dólar e euro aumenta.",USD:sobe;EUR:sobe
+NOT-02,2026-02,"Os Estados Unidos aprovaram uma lei que aumentou as tarifas de importação. As bolsas do mundo todo caíram, e o dólar subiu porque muitos investidores buscaram segurança.",FGL:cai;FEU:cai;FBR:cai;USD:sobe
+NOT-03,2026-03,"A disputa comercial se espalhou para outros países, e as bolsas continuaram caindo. Até a renda fixa global recuou.",FGL:cai;FEU:cai;FBR:cai;FRF:cai
+NOT-04,2026-03,"O dólar e o euro recuaram: com os juros altos no Brasil, investidores estrangeiros trouxeram dinheiro para cá.",USD:cai;EUR:cai
+NOT-05,2026-04,"Os países negociaram acordos e as tarifas foram suavizadas. As bolsas recuperaram parte da queda.",FGL:sobe;FEU:sobe;FBR:sobe
+NOT-06,2026-05,"Com os acordos comerciais avançando, as bolsas seguiram em alta, e o dólar e o euro perderam força frente ao real.",FGL:sobe;FEU:sobe;FBR:sobe;USD:cai;EUR:cai
+NOT-07,2026-07,"Resultados fracos de grandes empresas de tecnologia derrubaram as bolsas do mundo todo.",FGL:cai;FEU:cai;FBR:cai
+NOT-08,2026-08,"As empresas divulgaram resultados melhores que o esperado, e as bolsas recuperaram parte da queda de julho.",FGL:sobe;FEU:sobe;FBR:sobe
+NOT-09,2026-09,"Véspera das eleições no Brasil. Períodos eleitorais costumam trazer especulação, e muita gente compra dólar e euro para se proteger. A bolsa brasileira caiu.",USD:sobe;EUR:sobe;FBR:cai
+NOT-10,2026-10,"O dólar e o euro recuaram depois do resultado do primeiro turno, com a entrada de dinheiro estrangeiro no país. A bolsa brasileira subiu.",USD:cai;EUR:cai;FBR:sobe

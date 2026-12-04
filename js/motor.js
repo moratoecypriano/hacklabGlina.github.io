@@ -2,6 +2,7 @@
 // Implementa docs/regras-do-calculo.md. Toda conta é exata (js/racional.js); arredonda só na exibição.
 
 import { Q, ZERO, UM } from "./racional.js";
+import { noticiasDaCarteira } from "./noticias.js";
 
 export const MENSAGENS = {
   E01: "Há mais de uma linha com o mesmo identificador.",
@@ -417,10 +418,11 @@ export function calcularExtrato(dados) {
   for (const [pid, p] of ctx.perfis) {
     const cal = ctx.calendario.get(pid);
     const meses = cal ? cal.meses.map((per) => calcularMes(ctx, pid, per, validacao)) : [];
+    const carteira = ctx.carteira(pid).map((a) => ({ ativo: a, nome: ctx.ativos.get(a)?.nome, moeda: ctx.ativos.get(a)?.moeda }));
     perfis[pid] = {
-      perfil: pid, nome: p.nome, descricao: p.descricao,
-      carteira: ctx.carteira(pid).map((a) => ({ ativo: a, nome: ctx.ativos.get(a)?.nome, moeda: ctx.ativos.get(a)?.moeda })),
+      perfil: pid, nome: p.nome, descricao: p.descricao, carteira,
       meses, periodo: calcularPeriodo(meses), errosForaDoPeriodo: validacao.foraDoPeriodo.get(pid) ?? [],
+      noticias: noticiasDaCarteira(dados.noticias, carteira), // só texto: não entra em nenhuma conta
     };
   }
   return { perfis, errosGerais: validacao.errosGerais };

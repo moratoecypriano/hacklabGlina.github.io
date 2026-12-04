@@ -6,6 +6,7 @@ export const ICONES = {
   entrada: '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0-4.5-4.5M12 14l4.5-4.5M4 14v5h16v-5"/></svg>',
   saida: '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14v5h16v-5"/></svg>',
   cambio: '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15m0 0-3.5-3.5M19 8l-3.5 3.5M20 16H5m0 0 3.5-3.5M5 16l3.5 3.5"/></svg>',
+  jornal: '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h12v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5h1Zm12 4h3v9a2 2 0 0 1-2 2M8 9h6M8 13h6M8 16h4"/></svg>',
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

@@ -7,6 +7,7 @@ import {
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
 import { explicar, indexarLinhas, origem } from "./provas.js";
+import { noticiasDoMes } from "./noticias.js";
 import { PERGUNTAS, interpretar, responder, poseDaLina, POSES } from "./perguntas.js";
 
 const PADRAO = { perfil: "P1", mes: null }; // abre no mês mais recente
@@ -132,6 +133,7 @@ function desenharMes(perfil, mes) {
     <section class="bloco" aria-labelledby="t-porque">
       <h2 id="t-porque">Por quê</h2>
       ${cascata(mes, perfil)}
+      ${noticiario(perfil, mes)}
       <details class="recolhivel-pequeno">
         <summary>O que é cada linha</summary>
         <dl class="explicacoes">
@@ -238,6 +240,17 @@ function listaOrigem(ids) {
 }
 
 // ------------------------------------------------------------------ mostre a conta
+/** O que aconteceu no mundo naquele mês, segundo o noticiário dos dados. Meses calmos não mostram nada. */
+function noticiario(perfil, mes) {
+  const ns = noticiasDoMes(perfil.noticias, mes.mes);
+  if (!ns.length) return "";
+  return `<div class="noticiario" role="group" aria-label="No noticiário">
+    <p class="noticiario-titulo">${ICONES.jornal}No noticiário</p>
+    ${ns.map((n) => `<p>${esc(n.texto)}</p>`).join("")}
+    <p class="noticiario-fonte">Cenário fictício, como os preços. Com dados reais, este texto viria do noticiário de mercado.</p>
+  </div>`;
+}
+
 /** Todas as contas do mês abertas de uma vez, para quem quer conferir tudo. */
 function extratoDetalhado(perfil, mes) {
   const x = (k) => centavos(mes.exibido[k]);
@@ -280,7 +293,7 @@ function perguntar(entrada, ehId, rotulo) {
   const metrica = ehId ? String(entrada).split("@")[0] : alvo.metrica;
   let html;
   if (r.recusa) {
-    html = `<p>${esc(r.recusa)}</p>${r.tipo === "limite" || r.tipo === "bloqueio" ? "" : '<p class="dica">Posso falar de saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas e do pior ou melhor mês, de um mês ou de um período. Por exemplo: "quanto paguei de taxa nos últimos 5 meses?"</p>'}`;
+    html = `<p>${esc(r.recusa)}</p>${r.tipo === "limite" || r.tipo === "bloqueio" ? "" : '<p class="dica">Posso falar de saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, do pior ou melhor mês e do que aconteceu no mercado, de um mês ou de um período. Por exemplo: "quanto paguei de taxa nos últimos 5 meses?"</p>'}`;
   } else {
     const botoes = (r.provas ?? []).map((k) => `<button type="button" class="link" data-prova="${k}">Ver a conta${r.provas.length > 1 ? ` (${{ efeitoAtivo: "fundo", efeitoCambio: "câmbio", aportes: "colocou", resgates: "retirou" }[k] ?? k})` : ""}</button>`).join(" ");
     const ir = r.irPara ? ` <a href="#${estado.perfil}-${r.irPara}">Abrir ${esc(nomeDoMes(r.irPara))}</a>` : "";

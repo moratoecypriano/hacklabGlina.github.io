@@ -2,6 +2,7 @@
 // cita a origem e recusa o que os dados não sustentam. Não usa IA: regras fixas, testadas em tests/perguntas-base.json.
 
 import { ZERO, UM } from "./racional.js";
+import { noticiasDoMes } from "./noticias.js";
 import { centavos, reais, reaisComSinal, percentual, nomeDoMes, nomeDoCambio, saldoEstrangeiro } from "./frases.js";
 
 export const PERGUNTAS = [
@@ -12,6 +13,7 @@ export const PERGUNTAS = [
   { id: "custos", texto: "Quanto paguei de taxa?" },
   { id: "resultado@todos", texto: "Quanto rendi no período todo?" },
   { id: "pior", texto: "Qual foi o meu pior mês?" },
+  { id: "noticia", texto: "O que aconteceu no mercado?" },
 ];
 
 const NOMES_MES = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -34,6 +36,7 @@ const RECUSAS = [
 
 // Ordem importa: a primeira métrica reconhecida vence.
 const METRICAS = [
+  { id: "noticia", padrao: /\bpor ?que\b|\bpq\b|\bmotivo\b|\brazao\b|\bo que aconteceu\b|\bo que houve\b|\bnoticia|\bnoticiario\b|\bexplica (a|o) (queda|alta|subida)\b/ },
   { id: "mesesPerda", padrao: /\bquantos meses\b.*\b(perdi|perda|negativ|vermelho|caiu)|\bmeses (no vermelho|negativos|com perda)\b/ },
   { id: "pior", padrao: /\bpior(es)?\b|\bmaior perda\b|\bperdi mais\b/ },
   { id: "melhor", padrao: /\bmelhor(es)? mes\b|\bmelhor resultado\b|\bmaior ganho\b|\bganhei mais\b/ },
@@ -129,6 +132,11 @@ export function interpretar(texto, perfil, outrosPerfis, selecionado, meses) {
   } else {
     escopo = POR_PADRAO_TODOS.has(metrica) ? todos : { meses: [selecionado], escopo: "mes" };
   }
+  if (metrica === "noticia") {
+    const assunto = /\bdolar\b|\beuro\b|\bcambio\b|\bmoeda\b/.test(t) ? "moeda"
+      : /\bcotas?\b|\bfundos?\b|\bbolsas?\b|\bacoes\b/.test(t) ? "fundo" : null;
+    return { metrica, ...escopo, assunto };
+  }
   return { metrica, ...escopo };
 }
 
@@ -188,6 +196,9 @@ export function responder(pedido, perfil, mesSelecionado) {
   const noSelecionado = unico && meses[0].mes === mesSelecionado.mes;
   const irPara = unico && !noSelecionado ? meses[0].mes : undefined;
   const ids = (k) => [...new Set(ok.flatMap((m) => m.provas[k] ?? []))];
+
+  // O noticiário é texto da fonte, não conta: responde mesmo em mês bloqueado.
+  if (alvo.metrica === "noticia") return responderNoticia(alvo, perfil, r, irPara);
 
   const ranking = ["pior", "melhor", "mesesPerda"].includes(alvo.metrica);
   if (bloqueados.length && !ranking) {
@@ -263,6 +274,21 @@ export function responder(pedido, perfil, mesSelecionado) {
   }
 }
 
+const DO_ASSUNTO = { moeda: "o câmbio", fundo: "a cota", null: "o mercado" };
+
+function responderNoticia(alvo, perfil, r, irPara) {
+  const fonte = "segundo o noticiário do cenário fictício";
+  const comNoticia = alvo.meses.map((k) => ({ mes: k, ns: noticiasDoMes(perfil.noticias, k, alvo.assunto ?? null) })).filter((x) => x.ns.length);
+  if (!comNoticia.length) {
+    return { texto: `${r}, o noticiário do cenário não registra nenhum acontecimento que explique ${DO_ASSUNTO[alvo.assunto ?? null]}. Quanto veio da cota, do câmbio e dos custos está no Por quê.`, provas: [], ids: [], irPara };
+  }
+  if (alvo.meses.length === 1) {
+    return { texto: `${r}, ${fonte}: ${comNoticia[0].ns.map((n) => n.texto).join(" ")}`, provas: [], ids: comNoticia[0].ns.map((n) => n.id), irPara };
+  }
+  const partes = comNoticia.map((x) => `${nomeDoMes(x.mes).replace(/^./, (c) => c.toUpperCase())}: ${x.ns.map((n) => n.texto).join(" ")}`);
+  return { texto: `${r}, ${fonte}. ${partes.join(" ")}`, provas: [], ids: comNoticia.flatMap((x) => x.ns.map((n) => n.id)) };
+}
+
 // ----------------------------------------------------------------- a Lina no chat
 
 /** Pose da Lina para cada tipo de resposta (arquivos em assets/lina/). */
@@ -275,6 +301,7 @@ export const POSES = {
   resultado: "lina-explicando", // ganho, perda e rendimento
   rendimento: "lina-explicando",
   efeitos: "lina-comparando",   // fundo de um lado, câmbio do outro
+  noticia: "lina-explicando",   // o que aconteceu no mundo, segundo o noticiário
   custos: "lina-prancheta",     // contas e listas
   pior: "lina-prancheta",
   melhor: "lina-prancheta",

@@ -7,6 +7,7 @@ export const ARQUIVOS = {
   cambios: "cambios.csv",
   movimentos: "movimentos.csv",
   posicoes: "posicoes.csv",
+  noticias: "noticias.csv",
 };
 
 /** CSV simples (RFC 4180): vírgula, aspas duplas e "" como aspa escapada. */
