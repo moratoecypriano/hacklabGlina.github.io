@@ -21,7 +21,7 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 ## O que a página mostra
 
 - **Abertura:** a cada carregamento, a Lina acena, tira uma moeda do bolso e a lança para o alto; a moeda vira o "$" do logo, que pousa no cabeçalho. Dura cerca de 6 segundos, não tem botões e não se repete ao navegar entre meses. Quem pede menos movimento no sistema (ou abre o endereço com `?abertura=0`) entra direto no site. Animação criada pela equipe.
-- **Primeiro o que importa:** quanto você tem e quanto o saldo subiu ou caiu no mês, em verde ou vermelho.
+- **Primeiro o que importa:** quanto você tem, o mesmo valor em dólar (o saldo inteiro convertido pelo dólar do dia do fechamento, mostrado ao lado e igual para todas as pessoas) e quanto o saldo subiu ou caiu no mês, em verde ou vermelho.
 - **A Lina lê o mês, sem repetir números:** por exemplo, "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu. O que mais pesou foi a queda da cota."
 - **O que mudou, como uma soma:** o que você colocou, mais o que retirou, mais o rendimento do mês, é igual a quanto o saldo mudou. O seu dinheiro aparece com o sinal natural (colocou +, retirou −) e na cor do texto; só o rendimento e o total ficam verde ou vermelho. Setas marcam o dinheiro que entrou e saiu.
 - **Por quê:** o que formou o rendimento do mês, em barras que saem da mesma linha do zero: variação dos fundos, câmbio (listrado) e custos, somando o mesmo rendimento de "O que mudou". Em "Ver todas as contas", o extrato detalhado traz todas as contas do mês abertas de uma vez.
@@ -73,7 +73,7 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 60 meses de carteira e 132 meses por fundo | Bate ao centavo |
 | Dados quebrados de propósito (linha apagada, linha duplicada, câmbio apagado) fazem o extrato recusar o mês e apontar as linhas, sem afetar os outros meses (T6 a T8) | Testado automaticamente |
-| 58 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| 60 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -132,7 +132,7 @@ scripts/
   gerar_dados.py         Gera os dados (Python 3, sem dependências)
   gerar_gabarito.py      Monta a planilha-gabarito (requer openpyxl)
   exportar_gabarito.py   Lê a planilha recalculada e escreve os CSVs
-index.html               Página publicada
+index.html               Página publicada (o ?v= dos arquivos muda a cada publicação, para o navegador não usar versões antigas)
 ```
 
 ## Como reproduzir
@@ -142,7 +142,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 58 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
+node --test                               # 60 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
 ```
 
 ## Visão do assessor e do gestor (planejada)

@@ -118,3 +118,22 @@ test("escada de complexidade: 1, 1, 2, 3 e 4 fundos", async () => {
   const ex = calcularExtrato(await dadosReais());
   assert.deepEqual(Object.values(ex.perfis).map((p) => p.carteira.length), [1, 1, 2, 3, 4]);
 });
+
+test("conversão do saldo: o saldo inteiro pelo dólar do dia, o mesmo para todas as pessoas", async () => {
+  const { saldoEstrangeiro, dolarDoDia } = await import("../js/frases.js");
+  const ex = calcularExtrato(await dadosReais());
+  const porMes = new Map();
+  for (const p of Object.values(ex.perfis)) {
+    for (const m of p.meses) {
+      const d = m.dolar.num();
+      assert.ok(d > 4.5 && d < 6.5, `${p.perfil} ${m.mes}: dólar a ${d}`);
+      if (porMes.has(m.mes)) assert.equal(porMes.get(m.mes), d, `${m.mes}: mesmo dólar para todos`);
+      porMes.set(m.mes, d);
+      // saldo em reais ÷ saldo em dólar = o dólar do dia, inclusive para quem tem euro e real
+      assert.ok(Math.abs(m.valores.saldoFinal.num() / m.saldoEmDolar.num() - d) < 1e-9, `${p.perfil} ${m.mes}`);
+    }
+  }
+  const elias = ex.perfis.P5.meses.find((m) => m.mes === "2026-07");
+  assert.doesNotMatch(saldoEstrangeiro(elias), /€| e /, "uma só conversão, em dólar");
+  assert.match(dolarDoDia(elias), /^R\$\s5,\d{2}$/);
+});

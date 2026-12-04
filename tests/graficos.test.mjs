@@ -57,3 +57,13 @@ test("período nos 12 meses: a soma fecha com o saldo e a ordem dos toques não 
   const mesB = bloq.meses.find((m) => m.status !== "ok").mes;
   assert.deepEqual(somaDoPeriodo(bloq, "2025-11", "2026-10").bloqueados, [mesB]);
 });
+
+test("index.html: todo módulo carregado com a mesma versão, para o navegador não usar arquivo antigo", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const mapa = JSON.parse(html.match(/<script type="importmap">(.*?)<\/script>/s)[1]).imports;
+  const modulos = (await readdir(new URL("../js/", import.meta.url))).filter((f) => f.endsWith(".js") && f !== "abertura.js");
+  const versoes = new Set([...html.matchAll(/\?v=([\w-]+)/g)].map((m) => m[1]));
+  assert.equal(versoes.size, 1, "uma só versão no index.html");
+  for (const f of modulos) assert.ok(mapa[`./js/${f}`]?.endsWith(`?v=${[...versoes][0]}`), `${f} fora do mapa de versões`);
+});

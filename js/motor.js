@@ -277,6 +277,9 @@ function calcularMes(ctx, pid, periodo, validacao) {
 
   const saldoMoeda = {};
   for (const a of porAtivo) saldoMoeda[a.moeda] = (saldoMoeda[a.moeda] ?? ZERO).add(a.saldoFinalMoeda);
+  // Dólar do dia do fechamento, o mesmo para todos: converte o saldo inteiro, de todos os fundos.
+  const dolar = ctx.cambio("USD", fechamento).valor;
+  const saldoEmDolar = dolar ? valores.saldoFinal.div(dolar) : null;
 
   // ------------------------------------------------ retorno ponderado pelo tempo
   const valorEm = (d, inclusive) => fundos.reduce((s, f) => {
@@ -315,7 +318,7 @@ function calcularMes(ctx, pid, periodo, validacao) {
   provas.resultado = unicos([...provas.saldoInicial, ...provas.saldoFinal, ...provas.aportes, ...provas.resgates]);
   provas.retorno = unicos([...provas.efeitoAtivo, ...fundos.flatMap((f) => cortes.flatMap((d) => [ctx.preco(f.ativo, d).id, ctx.cambio(f.moeda, d).id]))]);
 
-  return { ...base, status: "ok", valores, exibido, retorno, saldoMoeda, porAtivo, subperiodos, provas };
+  return { ...base, status: "ok", valores, exibido, retorno, saldoMoeda, dolar, saldoEmDolar, porAtivo, subperiodos, provas };
 }
 
 function dedup(erros) {

@@ -53,9 +53,14 @@ function listar(partes) {
 }
 
 /** Saldo em moeda estrangeira: "US$ 4.926,57" ou "US$ 120.000,00 e € 25.000,00". */
+/** O saldo inteiro em dólar, convertido pelo dólar do dia do fechamento (o mesmo para todas as pessoas). */
 export function saldoEstrangeiro(mes) {
-  return listar(["USD", "EUR"].filter((m) => mes.saldoMoeda[m] && !mes.saldoMoeda[m].ehZero())
-    .map((m) => emMoeda(mes.saldoMoeda[m].num(), m)));
+  return mes.saldoEmDolar ? emMoeda(mes.saldoEmDolar.num(), "USD") : "";
+}
+
+/** O dólar do dia do fechamento, para mostrar ao lado da conversão: "R$ 5,30". */
+export function dolarDoDia(mes) {
+  return mes.dolar ? reais(Math.round(mes.dolar.num() * 100)) : "";
 }
 
 /** As três frases da Lina para um mês calculado. */

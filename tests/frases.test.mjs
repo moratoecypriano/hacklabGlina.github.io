@@ -46,7 +46,7 @@ test("Carla em março: resgate aparece como retirada, não como perda", async ()
 test("Dora: carteira com duas moedas fala em fundos e câmbio, no plural", async () => {
   const ex = await extrato();
   const f = limpo(frasesDoMes(achar(ex, "P4", "2026-07"), ex.perfis.P4));
-  assert.match(f.quanto, /US\$ .+ e € /);
+  assert.match(f.quanto, /\(US\$ [\d.]+,\d{2}\)\.$/, "o saldo inteiro em dólar, sem separar a parte em euro");
   assert.match(f.porque, /^Os fundos (ajudaram|atrapalharam) .+o câmbio/);
 });
 

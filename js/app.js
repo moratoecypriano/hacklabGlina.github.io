@@ -3,7 +3,7 @@
 import { carregarDados } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
 import {
-  leituraDaLina, composicao, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
+  leituraDaLina, composicao, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, dolarDoDia, centavos,
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, somaDoPeriodo, nomeDoPeriodo, ICONES } from "./graficos.js";
 import { explicar, indexarLinhas, origem } from "./provas.js";
@@ -110,8 +110,8 @@ function desenharMes(perfil, mes) {
     <section class="bloco" aria-labelledby="t-quanto">
       <h2 id="t-quanto">Quanto você tem</h2>
       <p class="saldo-valor"><button type="button" class="num-prova" data-prova="saldoFinal" aria-label="Saldo: ${reais(centavos(mes.exibido.saldoFinal))}. Mostrar a conta">${reais(centavos(mes.exibido.saldoFinal))}</button></p>
+      <p class="saldo-extra">em ${dataCurta(mes.fechamento)}${estrangeiro ? `, o mesmo que ${esc(estrangeiro)} (dólar a ${esc(dolarDoDia(mes))})` : ""}</p>
       <p class="saldo-resultado ${sentido(delta)}">${variacao}</p>
-      <p class="saldo-extra">em ${dataCurta(mes.fechamento)}${estrangeiro ? `, o mesmo que ${esc(estrangeiro)}` : ""}</p>
       <p class="dica">Toque em qualquer valor para ver a conta.</p>
     </section>
 
@@ -423,7 +423,7 @@ function atualizar() {
 async function iniciar() {
   try {
     const dados = await carregarDados(async (nome) => {
-      const r = await fetch(`data/${nome}`);
+      const r = await fetch(`data/${nome}`, { cache: "no-cache" });
       if (!r.ok) throw new Error(`não consegui ler data/${nome} (${r.status})`);
       return r.text();
     });
