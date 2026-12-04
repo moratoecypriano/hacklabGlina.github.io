@@ -12,8 +12,9 @@ test("ponte: os itens somam a variação do saldo e o câmbio vem listrado", asy
   const ex = calcularExtrato(await dadosReais());
   const html = cascata(achar(ex, "P1", "2026-07"), ex.perfis.P1);
   assert.match(html, /barra [^"]*listrada/);
-  assert.match(html, /O saldo subiu/);
-  assert.match(html, /aria-label="Do saldo inicial/);
+  assert.match(html, /Você perdeu/);
+  assert.doesNotMatch(html, /Você colocou/, "aportes ficam só em O que mudou");
+  assert.match(html, /aria-label="Resultado do mês/);
 });
 
 test("panorama: marca julho da Ana e setembro da Carla, e a tabela tem 12 meses", async () => {

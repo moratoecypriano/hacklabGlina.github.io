@@ -24,3 +24,4 @@ O extrato publicado não usa IA em tempo de execução: as frases saem de modelo
 | 03/12/2026 | Claude (Anthropic) | Nome visuaLina (ideia da equipe), cabeçalho com a Lina e rascunho dos textos da submissão | A preencher |
 | 04/12/2026 | Claude (Anthropic) | Integração da animação de abertura criada pela equipe: execução a cada carregamento, enquadramento da cintura para cima, manga redesenhada, pouso do logo no cabeçalho e respeito à preferência por menos movimento | A preencher |
 | 04/12/2026 | Claude (Anthropic) | Nova paleta escolhida pela equipe (fundo claro, azul-marinho, dourado, verde #025928 e vermelho #bf0413), conferência de contraste e abertura com a Lina inteira e menor | A preencher |
+| 04/12/2026 | Claude (Anthropic) | Ajustes do teste com pessoas pedidos pela equipe: sem a fala no topo, Por quê só com o resultado, abertura no mês mais recente, perguntas prontas respondidas só ao tocar em Perguntar | A preencher |

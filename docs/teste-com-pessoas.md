@@ -8,7 +8,7 @@ Objetivo: verificar se uma pessoa sem formação financeira entende o mês dela 
 
 ## Roteiro (cerca de 5 minutos por pessoa)
 
-1. Diga apenas: "Este é o extrato de investimento de uma pessoa fictícia, a Ana. Dê uma olhada como se fosse o seu." Abra https://moratoecypriano.github.io/hacklabGlina.github.io/ (já abre em julho de 2026 da Ana). Não explique nada.
+1. Diga apenas: "Este é o extrato de investimento de uma pessoa fictícia, a Ana. Dê uma olhada como se fosse o seu." Abra https://moratoecypriano.github.io/hacklabGlina.github.io/#P1-2026-07 (julho de 2026 da Ana). Não explique nada.
 2. Depois de uns 30 segundos, pergunte, uma de cada vez:
    - **P1.** Quanto a Ana tem hoje?
    - **P2.** Neste mês, ela ganhou ou perdeu dinheiro? Quanto?

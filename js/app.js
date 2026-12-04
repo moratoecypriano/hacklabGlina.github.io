@@ -9,7 +9,7 @@ import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js"
 import { explicar, indexarLinhas, origem } from "./provas.js";
 import { PERGUNTAS, interpretar, responder, poseDaLina, POSES } from "./perguntas.js";
 
-const PADRAO = { perfil: "P1", mes: "2026-07" }; // abre no caso que melhor mostra o problema
+const PADRAO = { perfil: "P1", mes: null }; // abre no mês mais recente
 const estado = { ...PADRAO };
 let extrato = null;
 let dadosOriginais = null;
@@ -158,7 +158,7 @@ function desenharPerguntas() {
       <h2 id="t-lina">Pergunte à Lina</h2>
       <div class="chat" id="chat" aria-live="polite">${desenharConversa()}</div>
       <div class="perguntas-lista" aria-label="Perguntas prontas">
-        ${PERGUNTAS.map((q) => `<button type="button" class="pergunta" data-pergunta="${q.id}">${esc(q.texto)}</button>`).join("")}
+        ${PERGUNTAS.map((q) => `<button type="button" class="pergunta" data-pergunta="${q.id}" aria-pressed="false">${esc(q.texto)}</button>`).join("")}
       </div>
       <form class="pergunta-livre" id="pergunta-livre">
         <label for="pergunta-texto">Ou escreva a sua pergunta</label>
@@ -285,16 +285,28 @@ function ligarExtrato() {
   const cliques = (ev) => {
     const prova = ev.target.closest("[data-prova]");
     if (prova) return mostrarConta(prova.dataset.prova);
+    // Pergunta pronta: só preenche o campo; a resposta vem ao tocar em "Perguntar".
     const pergunta = ev.target.closest("[data-pergunta]");
-    if (pergunta) return perguntar(pergunta.dataset.pergunta, true, pergunta.textContent.trim());
+    if (pergunta) {
+      const campo = $("#pergunta-texto");
+      campo.value = pergunta.textContent.trim();
+      campo.dataset.atalho = pergunta.dataset.pergunta;
+      document.querySelectorAll("[data-pergunta]").forEach((b) => b.setAttribute("aria-pressed", String(b === pergunta)));
+      return;
+    }
   };
   $("#extrato").addEventListener("click", cliques);
   $("#extrato").addEventListener("submit", (ev) => {
     if (ev.target.id !== "pergunta-livre") return;
     ev.preventDefault();
-    const texto = ev.target.pergunta.value;
-    ev.target.pergunta.value = "";
-    perguntar(texto, false);
+    const campo = ev.target.pergunta;
+    const texto = campo.value;
+    const pronta = PERGUNTAS.find((q) => q.id === campo.dataset.atalho && q.texto === texto.trim());
+    campo.value = "";
+    delete campo.dataset.atalho;
+    document.querySelectorAll("[data-pergunta]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    if (pronta) perguntar(pronta.id, true, pronta.texto);
+    else perguntar(texto, false);
   });
   const dialogo = $("#prova");
   dialogo.querySelector("[data-fechar]").addEventListener("click", () => dialogo.close());
@@ -329,6 +341,7 @@ async function iniciar() {
     $("#extrato").innerHTML = `<p class="falha">Não foi possível carregar os dados do extrato: ${esc(e.message)}. Recarregue a página para tentar de novo.</p>`;
     return;
   }
+  if (!estado.mes) { const ms = extrato.perfis[estado.perfil].meses; estado.mes = ms[ms.length - 1].mes; }
   lerEndereco();
   ligarControles();
   ligarExtrato();

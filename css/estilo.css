@@ -178,7 +178,7 @@ main { padding-bottom: 2rem; padding-top: 1.25rem; outline: none; }
 .barra.dinheiro { background: var(--dinheiro); }
 .barra.zero { background: var(--borda); }
 .barra.listrada { background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(255,255,255,.55) 4px 7px); }
-.barra.total { background-color: var(--tinta); top: .1rem; bottom: .1rem; }
+.barra.total { top: .1rem; bottom: .1rem; }
 .ponte-total { border-top: 1.5px solid var(--borda); margin-top: .25rem; padding-top: .5rem; font-weight: 700; }
 .ponte-valor { justify-self: end; font-variant-numeric: tabular-nums; font-size: .92rem; white-space: nowrap; text-align: right; min-width: 6.5rem; }
 .ponte figcaption { font-size: .82rem; color: var(--tinta-suave); margin-top: .5rem; }

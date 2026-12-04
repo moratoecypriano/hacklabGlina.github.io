@@ -13,20 +13,18 @@ const BANDEIRA = { USD: "🇺🇸", EUR: "🇪🇺", BRL: "🇧🇷" };
 const MES_CURTO = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 const pct = (x) => `${(x * 100).toFixed(4)}%`;
 
-/** Ponte do saldo inicial ao final: o que entrou, o que saiu e o que mudou de valor. */
+/** Por quê: o que formou o resultado do mês (cota, câmbio e custos). Aportes e resgates ficam só em "O que mudou". */
 export function cascata(mes, perfil) {
   const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
   const itens = [];
-  if (e.aportes) itens.push({ rotulo: "Você colocou", valor: e.aportes, tipo: "dinheiro", icone: "entrada", prova: "aportes" });
-  if (e.resgates) itens.push({ rotulo: "Você retirou", valor: -e.resgates, tipo: "dinheiro", icone: "saida", prova: "resgates" });
   itens.push({ rotulo: perfil.carteira.length > 1 ? "Os fundos" : "A cota", valor: e.efeitoAtivo, tipo: "efeito", prova: "efeitoAtivo" });
   itens.push({ rotulo: nomeDoCambio(perfil.carteira).replace(/^o /, "O "), valor: e.efeitoCambio, tipo: "cambio", icone: "cambio", prova: "efeitoCambio" });
   if (e.custos) itens.push({ rotulo: "Custos", valor: -e.custos, tipo: "efeito", prova: "custos" });
 
-  // Cada barra sai da linha do zero: o que somou ao saldo vai para a direita, o que tirou vai para a esquerda.
+  // Cada barra sai da linha do zero: o que ajudou vai para a direita, o que prejudicou vai para a esquerda.
   const barras = itens.map((it) => ({ ...it, de: 0, ate: it.valor }));
-  const delta = e.saldoFinal - e.saldoInicial;
-  barras.push({ rotulo: delta >= 0 ? "O saldo subiu" : "O saldo caiu", valor: delta, de: 0, ate: delta, tipo: "total", prova: "variacao" });
+  const r = e.resultado;
+  barras.push({ rotulo: r > 0 ? "Você ganhou" : r < 0 ? "Você perdeu" : "Resultado", valor: r, de: 0, ate: r, tipo: "total", prova: "resultado" });
 
   const pontos = barras.flatMap((b) => [b.de, b.ate]).concat(0);
   const lo = Math.min(...pontos), hi = Math.max(...pontos);
@@ -49,8 +47,7 @@ export function cascata(mes, perfil) {
       </div>`;
   }).join("");
 
-  const resumo = `Do saldo inicial de ${reais(e.saldoInicial)} ao final de ${reais(e.saldoFinal)}: ` +
-    barras.map((b) => `${b.rotulo.toLowerCase()} ${reaisComSinal(b.valor)}`).join("; ") + ".";
+  const resumo = `Resultado do mês: ${barras.map((b) => `${b.rotulo.toLowerCase()} ${reaisComSinal(b.valor)}`).join("; ")}.`;
 
   return `
     <figure class="ponte" role="group" aria-label="${esc(resumo)}">
