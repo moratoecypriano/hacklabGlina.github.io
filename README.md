@@ -91,8 +91,9 @@ A planilha está em [gabarito/gabarito.xlsx](gabarito/gabarito.xlsx). Ela não d
 | 6. Gráficos e tabela | Feita |
 | 7. Mostre a conta e perguntas ao extrato | Feita |
 | 8. Acessibilidade | Feita |
-| 9. Teste com pessoas | Próxima ([roteiro](docs/teste-com-pessoas.md)) |
-| 9 e 10. Teste com pessoas e ajustes | A fazer |
+| 9. Uso por desenvolvedores, amigos e família, e ajustes | Feita |
+
+Além dos desenvolvedores, amigos e familiares usaram o visuaLina, muitos deles sem contato com o mercado financeiro ou com investimentos em dólar, e os resultados foram bons. As conversas levaram aos últimos ajustes: a soma de "O que mudou" sem números negativos para o dinheiro colocado, a variação do saldo logo abaixo do valor, o extrato detalhado com todas as contas e o noticiário do mês.
 
 ## Estrutura
 
