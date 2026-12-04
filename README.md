@@ -1,10 +1,10 @@
-# Conta Aberta
+# VisuaLina
 
 [![testes](https://github.com/moratoecypriano/hacklabGlina.github.io/actions/workflows/testes.yml/badge.svg)](https://github.com/moratoecypriano/hacklabGlina.github.io/actions/workflows/testes.yml)
 
 **Hacklab Glina 2026 · Desafio 3: Extrato que qualquer um entende**
 
-**Conta Aberta** é um extrato de investimento internacional que uma pessoa sem formação financeira entende em 30 segundos: quanto tem, o que mudou e por quê. Cada número abre a conta e as linhas de dados que o produziram. Quando falta um dado, o extrato não inventa: mostra "não foi possível calcular" e o motivo.
+**VisuaLina** é um extrato de investimento internacional que uma pessoa sem formação financeira entende em 30 segundos: quanto tem, o que mudou e por quê. Cada número abre a conta que o produziu, e a Lina responde a perguntas sobre o mês ou o período. Quando falta um dado, o extrato não inventa: mostra "não foi possível calcular" e o motivo.
 
 **Demo:** https://moratoecypriano.github.io/hacklabGlina.github.io/ (abre no julho da Ana; cada perfil e mês tem endereço próprio, como `#P4-2026-07`)
 

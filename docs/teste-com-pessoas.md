@@ -1,6 +1,6 @@
 # Teste com pessoas
 
-Objetivo: verificar se uma pessoa sem formação financeira entende o mês dela no Conta Aberta sem ajuda.
+Objetivo: verificar se uma pessoa sem formação financeira entende o mês dela no VisuaLina sem ajuda.
 
 ## Quem convidar
 

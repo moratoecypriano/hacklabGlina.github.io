@@ -1,4 +1,4 @@
-// Interface do Conta Aberta: lê os dados, roda o motor e desenha o extrato do mês.
+// Interface do VisuaLina: lê os dados, roda o motor e desenha o extrato do mês.
 
 import { carregarDados } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
