@@ -59,7 +59,7 @@
       el.className = "ab-fx";
       const s = tamanho * (.5 + Math.random() * .8);
       el.style.width = el.style.height = s + "px";
-      el.style.background = Math.random() < .7 ? "#e8996a" : "#8fc2d4";
+      el.style.background = Math.random() < .7 ? "#cdaf69" : "#dfe7f5";
       palco.appendChild(el);
       const a = Math.random() * Math.PI * 2, r = dist * (.5 + Math.random() * .7);
       el.animate([
@@ -72,7 +72,7 @@
     const el = document.createElement("div");
     el.className = "ab-fx";
     el.style.width = el.style.height = F * 1.1 + "px";
-    el.style.border = "3px solid #e8996a";
+    el.style.border = "3px solid #cdaf69";
     palco.appendChild(el);
     el.animate([
       { transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(.5)`, opacity: .9 },
@@ -150,7 +150,7 @@
     const gb = pega.getBoundingClientRect(), hx = gb.left + gb.width / 2, hy = gb.top + gb.height / 2;
 
     // Moeda: surge na mão (abaixo da borda, no bolso), sobe com a mão e voa até o "$".
-    let x = 0, y = 0, s = 1, cx = 1, discoO = 1, cor = [140, 64, 30], op = 1;
+    let x = 0, y = 0, s = 1, cx = 1, discoO = 1, cor = [90, 66, 23], op = 1;
     if (t < 1850) op = 0;
     else if (t < 2500) {
       x = hx; y = Math.min(hy, innerHeight + S * .2); ultimaMao = [x, y];
@@ -170,7 +170,7 @@
       x = tx; y = ty; s = lerp(1, sf, eo3(v));
       discoO = clamp(1 - v * 1.25);
       const m = eo3(v);
-      cor = [Math.round(lerp(140, 232, m)), Math.round(lerp(64, 153, m)), Math.round(lerp(30, 106, m))];
+      cor = [Math.round(lerp(90, 205, m)), Math.round(lerp(66, 175, m)), Math.round(lerp(23, 105, m))];
       op = v < .6 ? 1 : clamp(1 - (v - .6) / .4);
       if (v >= .5) cifrao.classList.add("on");
       if (v >= 1 && !marcos.c) {

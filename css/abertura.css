@@ -3,31 +3,31 @@
 #abertura { display: none; }
 html.com-abertura #abertura {
   display: block; position: fixed; inset: 0; z-index: 1000; overflow: hidden;
-  background-color: #131f22; transition: background-color .6s ease;
+  background-color: #071844; transition: background-color .6s ease;
   --ab-F: clamp(54px, 13vw, 128px);
 }
 html.abertura-ativa body { overflow: hidden; }
 html.abertura-ativa .marca h1 { visibility: hidden; }
-html.com-abertura #abertura.saindo { background-color: rgba(19, 31, 34, 0); pointer-events: none; }
+html.com-abertura #abertura.saindo { background-color: rgba(7, 24, 68, 0); pointer-events: none; }
 
 .ab-logo {
   position: absolute; left: 0; right: 0; top: 20vh; display: flex; justify-content: center;
-  font-weight: 700; font-size: var(--ab-F); line-height: 1.1; letter-spacing: -.02em; color: #8fc2d4;
+  font-weight: 700; font-size: var(--ab-F); line-height: 1.1; letter-spacing: -.02em; color: #dfe7f5;
   user-select: none; transform-origin: 0 0;
 }
 .ab-logo .l { display: inline-block; }
 .ab-logo .forte { font-weight: 800; }
 .ab-logo .l:not(.ab-cifrao) { opacity: 0; transform: translateY(.25em) scale(.5); transition: opacity .5s ease, transform .7s cubic-bezier(.2, 1.5, .4, 1), color .7s ease; }
 .ab-logo .l.on:not(.ab-cifrao) { opacity: 1; transform: none; }
-.ab-cifrao { color: #e8996a; opacity: 0; transition: opacity .3s ease, color .7s ease; }
+.ab-cifrao { color: #cdaf69; opacity: 0; transition: opacity .3s ease, color .7s ease; }
 .ab-cifrao.on { opacity: 1; }
 
-/* A Lina aparece da cintura para cima: o bolso fica abaixo da borda da tela. */
+/* A Lina aparece inteira e pequena, longe o bastante para os detalhes do braço não chamarem atenção. */
 .ab-lina {
-  position: absolute; left: 50%; bottom: 0; height: min(82vh, 980px, 150vw); aspect-ratio: .5136;
-  transform: translateX(-50%) translateY(44%); transition: opacity .5s ease, transform .6s ease;
+  position: absolute; left: 50%; bottom: 6vh; height: min(44vh, 470px, 85vw); aspect-ratio: .5136;
+  transform: translateX(-50%); transition: opacity .5s ease, transform .6s ease;
 }
-#abertura.saindo .ab-lina { opacity: 0; transform: translateX(-50%) translateY(55%); }
+#abertura.saindo .ab-lina { opacity: 0; transform: translateX(-50%) translateY(8%); }
 .ab-pose { width: 100%; height: 100%; transform-origin: 50% 100%; opacity: 0; }
 .ab-rig { position: relative; width: 100%; height: 100%; transform-origin: 50% 100%; animation: ab-respira 3.2s ease-in-out infinite; }
 .ab-rig img, .ab-rig svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
@@ -36,10 +36,10 @@ html.com-abertura #abertura.saindo { background-color: rgba(19, 31, 34, 0); poin
 
 .ab-moeda { position: fixed; left: 0; top: 0; opacity: 0; pointer-events: none; will-change: transform; }
 .ab-moeda .disco { position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #f6c29c 0, #e8996a 45%, #c9754a 100%);
-  box-shadow: inset 0 0 0 3px #d68558, 0 0 24px rgba(232, 153, 106, .55); }
-.ab-moeda .disco::after { content: ""; position: absolute; inset: 11%; border-radius: 50%; border: 2px solid rgba(140, 64, 30, .35); }
-.ab-moeda .simbolo { position: absolute; inset: 0; text-align: center; font-weight: 700; color: #8c401e; }
+  background: radial-gradient(circle at 35% 30%, #f5e6bd 0, #cdaf69 45%, #a1823f 100%);
+  box-shadow: inset 0 0 0 3px #b8974f, 0 0 24px rgba(205, 175, 105, .55); }
+.ab-moeda .disco::after { content: ""; position: absolute; inset: 11%; border-radius: 50%; border: 2px solid rgba(90, 66, 23, .35); }
+.ab-moeda .simbolo { position: absolute; inset: 0; text-align: center; font-weight: 700; color: #5a4217; }
 .ab-fx { position: fixed; left: 0; top: 0; pointer-events: none; border-radius: 50%; }
 
 @media (prefers-reduced-motion: reduce) { html.com-abertura #abertura { display: none; } }

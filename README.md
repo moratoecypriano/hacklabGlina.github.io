@@ -29,7 +29,7 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 - **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
 - **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia). A ligação de cada número com as linhas de dados fica no motor e nos testes.
 - **Pergunte à Lina:** um chat em que a Lina responde, com uma pose para cada tipo de resposta (cofrinho para saldo e aportes, comparando para câmbio e fundo, prancheta para taxas e listas, preocupada quando houve perda ou quando se recusa, pensando quando não entende). Há perguntas prontas e um campo livre que entende o assunto (saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês) e o período (um mês citado, "mês passado", "últimos 5 meses", "de março a junho", "este ano", o período todo). Previsões, recomendações, impostos, comparações com índices, outros investidores e datas fora do período são recusados com o motivo. Não há IA em tempo de execução: as respostas saem de regras fixas, testadas numa base de 100 perguntas com resposta esperada ([tests/perguntas-base.json](tests/perguntas-base.json)), incluindo 20 pegadinhas. **Resultado: 100 de 100.**
-- **Ganho em verde, perda em vermelho**, sempre com ▲▼ e as palavras "ganhou" e "perdeu". O par de cores foi validado para daltonismo.
+- **Ganho em verde, perda em vermelho**, sempre com ▲▼, sinais + e − e as palavras "ganhou" e "perdeu", para que ninguém dependa só da cor.
 
 ## Como cada mês é explicado
 
@@ -147,7 +147,7 @@ O nível difícil do desafio pede um painel do assessor com permissões por perf
 - Auditoria automática com [axe-core](https://github.com/dequelabs/axe-core) (regras WCAG 2.1 AA e boas práticas) em computador, celular de 390 px e 320 px, modo claro e escuro, com a janela de conta aberta, com uma pergunta recusada e no modo de teste: **nenhuma violação**.
 - Sem rolagem horizontal em 320 px nem com zoom de 200%.
 - Todo o extrato funciona só com o teclado; a janela da conta recebe o foco ao abrir e o devolve ao valor ao fechar (Esc).
-- Ganho e perda nunca dependem só da cor: há setas ▲▼ e as palavras "ganhou" e "perdeu". O par verde e vermelho foi validado para daltonismo.
+- Ganho e perda nunca dependem só da cor: há setas ▲▼, sinais + e −, barras em lados opostos e as palavras "ganhou" e "perdeu". Isso importa porque verde e vermelho se confundem para quem tem daltonismo.
 - Gráficos feitos com texto de verdade, e os 12 meses também aparecem em tabela com cabeçalhos para leitor de tela.
 - Sem animações automáticas; respeita a preferência por menos movimento.
 
