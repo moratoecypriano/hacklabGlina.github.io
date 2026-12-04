@@ -338,3 +338,17 @@ dialog#prova::backdrop { background: rgba(7, 24, 68, .45); }
   .escolhas { gap: .9rem; }
 }
 
+
+/* O que mudou como soma: o rendimento leva a cor do sinal; o dinheiro seu fica na cor do texto. */
+.conta-linha .valor.ganho { color: var(--ganho); }
+.conta-linha .valor.perda { color: var(--perda); }
+
+/* Ver todas as contas: as mesmas contas do "mostre a conta", abertas em sequência. */
+.extrato-detalhado { max-width: 34rem; margin-top: .6rem; }
+.extrato-detalhado .detalhe { border-top: 1px solid var(--borda); padding: .75rem 0 .25rem; }
+.extrato-detalhado .detalhe:first-of-type { border-top: 0; }
+.extrato-detalhado h3 { font-size: 1rem; margin: 0; color: var(--tinta); }
+.extrato-detalhado .prova-resumo { margin: .15rem 0 .5rem; font-size: .95rem; }
+.extrato-detalhado .prova-contas { font-size: .95rem; }
+.ponte-valor.ganho { color: var(--ganho); }
+.ponte-valor.perda { color: var(--perda); }

@@ -24,7 +24,7 @@ export function cascata(mes, perfil) {
   // Cada barra sai da linha do zero: o que ajudou vai para a direita, o que prejudicou vai para a esquerda.
   const barras = itens.map((it) => ({ ...it, de: 0, ate: it.valor }));
   const r = e.resultado;
-  barras.push({ rotulo: r > 0 ? "Você ganhou" : r < 0 ? "Você perdeu" : "Resultado", valor: r, de: 0, ate: r, tipo: "total", prova: "resultado" });
+  barras.push({ rotulo: "Rendimento do mês", valor: r, de: 0, ate: r, tipo: "total", prova: "resultado" });
 
   const pontos = barras.flatMap((b) => [b.de, b.ate]).concat(0);
   const lo = Math.min(...pontos), hi = Math.max(...pontos);
@@ -43,7 +43,7 @@ export function cascata(mes, perfil) {
           <span class="barra ${sentido} ${b.tipo === "cambio" ? "listrada" : ""} ${b.tipo === "total" ? "total" : ""}"
             style="left:${pct(esquerda / 100)};width:${pct(largura / 100)}"></span>
         </span>
-        <button type="button" class="ponte-valor num-prova" data-prova="${b.prova}" aria-label="${esc(b.rotulo)}: ${reaisComSinal(b.valor)}. Mostrar a conta">${reaisComSinal(b.valor)}</button>
+        <button type="button" class="ponte-valor num-prova ${sentido}" data-prova="${b.prova}" aria-label="${esc(b.rotulo)}: ${reaisComSinal(b.valor)}. Mostrar a conta">${reaisComSinal(b.valor)}</button>
       </div>`;
   }).join("");
 

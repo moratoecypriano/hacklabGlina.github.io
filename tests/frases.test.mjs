@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcularExtrato } from "../js/motor.js";
-import { frasesDoMes, contaArmada, causas } from "../js/frases.js";
+import { frasesDoMes, contaArmada, composicao, causas } from "../js/frases.js";
 import { dadosReais } from "./util.mjs";
 
 const extrato = async () => calcularExtrato(await dadosReais());
@@ -56,10 +56,10 @@ test("leitura da Lina: interpreta sem repetir valores", async () => {
   const ler = (p, m) => leituraDaLina(achar(ex, p, m), ex.perfis[p]);
   assert.deepEqual(ler("P1", "2026-07"), [
     "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu.",
-    "A queda da cota foi o que mais prejudicou o resultado.",
+    "A queda da cota foi o que mais prejudicou o rendimento.",
   ]);
   assert.equal(ler("P3", "2026-09")[0], "O saldo caiu porque você retirou dinheiro, não porque o investimento perdeu.");
-  assert.equal(ler("P3", "2026-09")[1], "A alta do dólar foi o que mais ajudou o resultado.");
+  assert.equal(ler("P3", "2026-09")[1], "A alta do dólar foi o que mais ajudou o rendimento.");
   assert.match(ler("P2", "2026-01")[0], /^Você não colocou nem retirou dinheiro/);
   assert.match(ler("P3", "2026-03")[0], /^Parte da queda do saldo é o dinheiro que você retirou; o resto foi perda/);
   for (const p of Object.values(ex.perfis)) {
@@ -67,4 +67,22 @@ test("leitura da Lina: interpreta sem repetir valores", async () => {
       for (const frase of leituraDaLina(m, p)) assert.doesNotMatch(frase, /R\$/, `${p.perfil} ${m.mes}`);
     }
   }
+});
+
+test("O que mudou é uma soma: colocou + retirou + rendimento = variação do saldo, sem aporte negativo", async () => {
+  const ex = await extrato();
+  for (const p of Object.values(ex.perfis)) {
+    for (const m of p.meses) {
+      if (m.status !== "ok") continue;
+      const c = composicao(m);
+      assert.equal(c.linhas.reduce((s, l) => s + l.valor, 0), c.total.valor, `${p.perfil} ${m.mes}`);
+      const aporte = c.linhas.find((l) => l.tipo === "entrada");
+      if (aporte) assert.ok(aporte.valor > 0, `${p.perfil} ${m.mes}: aporte aparece positivo`);
+      const rend = c.linhas.find((l) => l.tipo === "rendimento");
+      assert.equal(rend.valor, causas(m, p).reduce((s, x) => s + x.valor, 0), `${p.perfil} ${m.mes}: rendimento = por quê`);
+    }
+  }
+  const ana = composicao(achar(ex, "P1", "2026-07"));
+  assert.deepEqual(ana.linhas.map((l) => [l.rotulo, l.valor]), [["Você colocou", 2100000], ["Rendimento do mês", -262275]]);
+  assert.deepEqual([ana.total.rotulo, ana.total.valor], ["O saldo subiu", 1837725]);
 });

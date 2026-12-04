@@ -3,7 +3,7 @@
 import { carregarDados } from "./dados.js";
 import { calcularExtrato } from "./motor.js";
 import {
-  leituraDaLina, contaArmada, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
+  leituraDaLina, composicao, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
 import { explicar, indexarLinhas, origem } from "./provas.js";
@@ -79,17 +79,17 @@ function desenharMes(perfil, mes) {
   if (mes.status !== "ok") return desenharBloqueado(perfil, mes);
 
   const leitura = leituraDaLina(mes, perfil);
-  const conta = contaArmada(mes);
+  const conta = composicao(mes);
   const itens = causas(mes, perfil);
   const estrangeiro = saldoEstrangeiro(mes);
   const resultado = centavos(mes.exibido.resultado);
+  const delta = conta.total.valor;
 
-  const provaDaLinha = { saldo: "variacao", entrada: "aportes", saida: "resgates" };
+  // Dinheiro seu (colocou/retirou) fica na cor do texto; rendimento e total ficam verde ou vermelho.
   const linhaConta = (l, extra = "") => `
     <div class="conta-linha ${extra}">
       <span class="rotulo">${l.tipo === "entrada" || l.tipo === "saida" ? ICONES[l.tipo] : ""}${esc(l.rotulo)}</span>
-      <button type="button" class="valor num-prova" data-prova="${l.prova}" aria-label="${esc(l.rotulo)}: ${reaisComSinal(l.valor)}. Mostrar a conta">${reaisComSinal(l.valor)}</button>
-      ${l.nota ? `<span class="nota">${esc(l.nota)}</span>` : ""}
+      <button type="button" class="valor num-prova ${l.tipo === "rendimento" ? sentido(l.valor) : ""}" data-prova="${l.prova}" aria-label="${esc(l.rotulo)}: ${reaisComSinal(l.valor)}. Mostrar a conta">${reaisComSinal(l.valor)}</button>
     </div>`;
 
   let retorno = "";
@@ -100,14 +100,14 @@ function desenharMes(perfil, mes) {
       opostos ? " O sinal é diferente do resultado em reais por causa dos custos ou do momento em que o dinheiro entrou ou saiu." : ""}</p>`;
   }
 
-  const ganhouPerdeu = resultado > 0 ? `<span aria-hidden="true">▲</span> ganhou ${reais(resultado)} no mês`
-    : resultado < 0 ? `<span aria-hidden="true">▼</span> perdeu ${reais(resultado)} no mês` : "não ganhou nem perdeu no mês";
+  const variacao = delta > 0 ? `<span aria-hidden="true">▲</span> subiu ${reais(delta)} no mês`
+    : delta < 0 ? `<span aria-hidden="true">▼</span> caiu ${reais(delta)} no mês` : "não mudou no mês";
 
   return `
     <section class="bloco" aria-labelledby="t-quanto">
       <h2 id="t-quanto">Quanto você tem</h2>
       <p class="saldo-valor"><button type="button" class="num-prova" data-prova="saldoFinal" aria-label="Saldo: ${reais(centavos(mes.exibido.saldoFinal))}. Mostrar a conta">${reais(centavos(mes.exibido.saldoFinal))}</button></p>
-      <p class="saldo-resultado ${sentido(resultado)}">${ganhouPerdeu}</p>
+      <p class="saldo-resultado ${sentido(delta)}">${variacao}</p>
       <p class="saldo-extra">em ${dataCurta(mes.fechamento)}${estrangeiro ? `, o mesmo que ${esc(estrangeiro)}` : ""}</p>
       <p class="dica">Toque em qualquer valor para ver a conta.</p>
     </section>
@@ -116,8 +116,8 @@ function desenharMes(perfil, mes) {
       <h2 id="t-mudou">O que mudou</h2>
       <div class="mudou-grade">
         <div class="conta">
-          ${conta.linhas.map((l) => linhaConta({ ...l, prova: provaDaLinha[l.tipo] })).join("")}
-          ${linhaConta({ ...conta.total, prova: "resultado" }, `conta-total ${sentido(conta.total.valor)}`)}
+          ${conta.linhas.map((l) => linhaConta(l)).join("")}
+          ${linhaConta(conta.total, `conta-total ${sentido(conta.total.valor)}`)}
         </div>
         <div class="lina" role="group" aria-label="O que a Lina diz">
           <img src="assets/lina/${resultado < 0 ? "lina-alerta-rosto" : "lina-rosto"}.webp" alt="" width="256" height="256">
@@ -138,6 +138,7 @@ function desenharMes(perfil, mes) {
           ${itens.map((c) => `<div><dt>${c.soCambio ? ICONES.cambio : ""}${esc(c.rotulo)}</dt><dd>${esc(c.explica)}</dd></div>`).join("")}
         </dl>
       </details>
+      ${extratoDetalhado(perfil, mes)}
     </section>
 
     ${desenharPerguntas()}
@@ -237,6 +238,25 @@ function listaOrigem(ids) {
 }
 
 // ------------------------------------------------------------------ mostre a conta
+/** Todas as contas do mês abertas de uma vez, para quem quer conferir tudo. */
+function extratoDetalhado(perfil, mes) {
+  const x = (k) => centavos(mes.exibido[k]);
+  const chaves = ["saldoInicial", ...(x("aportes") ? ["aportes"] : []), ...(x("resgates") ? ["resgates"] : []),
+    "efeitoAtivo", "efeitoCambio", "custos", "resultado", "variacao", "saldoFinal"];
+  const blocos = chaves.map((k) => {
+    const ex = explicar(k, mes, perfil, indice);
+    return `<section class="detalhe">
+      <h3>${esc(ex.titulo)}</h3>
+      <p class="prova-resumo">${esc(ex.resumo)}</p>
+      <ul class="prova-contas">${ex.contas.map((c) => `<li${c.startsWith("·") ? ' class="sub"' : ""}>${esc(c.replace(/^· /, ""))}</li>`).join("")}</ul>
+    </section>`;
+  }).join("");
+  return `<details class="recolhivel-pequeno extrato-detalhado">
+    <summary>Ver todas as contas</summary>
+    ${blocos}
+  </details>`;
+}
+
 function mostrarConta(chave) {
   const perfil = extrato.perfis[estado.perfil];
   const mes = perfil.meses.find((m) => m.mes === estado.mes);

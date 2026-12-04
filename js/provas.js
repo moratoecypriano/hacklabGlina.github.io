@@ -112,11 +112,11 @@ export function explicar(chave, mes, perfil, indice) {
       };
     case "resultado":
       return {
-        titulo: v.resultado.sinal() < 0 ? "O que você perdeu" : "O que você ganhou",
-        resumo: "Resultado = saldo final − saldo inicial − o que você colocou + o que você retirou. Assim, o seu próprio dinheiro não conta como ganho nem como perda.",
+        titulo: "Rendimento do mês",
+        resumo: "Rendimento = variação da cota + variação do câmbio − custos. O dinheiro que você colocou ou retirou não entra: ele é seu, não é ganho nem perda.",
         contas: [
-          `${xr("saldoFinal")} − ${xr("saldoInicial")} − ${xr("aportes")} + ${xr("resgates")} = ${xs("resultado")}`,
-          `O mesmo valor pelo outro caminho: cota ${xs("efeitoAtivo")} + câmbio ${xs("efeitoCambio")} − custos ${xr("custos")} = ${xs("resultado")}`,
+          `Cota ${xs("efeitoAtivo")} + câmbio ${xs("efeitoCambio")} − custos ${xr("custos")} = ${xs("resultado")}`,
+          `Conferência pelo saldo: ${xr("saldoFinal")} − ${xr("saldoInicial")} − ${xr("aportes")} + ${xr("resgates")} = ${xs("resultado")}`,
         ],
         ids: mes.provas.resultado,
       };

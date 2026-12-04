@@ -32,7 +32,8 @@ test("mostre a conta: os totais da janela são os mesmos centavos da tela", asyn
   const indice = indexarLinhas(dados);
   const ana = ex.perfis.P1.meses.find((m) => m.mes === "2026-07");
   const r = explicar("resultado", ana, ex.perfis.P1, indice).contas.map(limpa);
-  assert.equal(r[0], "R$ 26.123,99 − R$ 7.746,74 − R$ 21.000,00 + R$ 0,00 = − R$ 2.622,75");
+  assert.equal(r[0], "Cota − R$ 2.282,94 + câmbio − R$ 112,24 − custos R$ 227,57 = − R$ 2.622,75");
+  assert.equal(r[1], "Conferência pelo saldo: R$ 26.123,99 − R$ 7.746,74 − R$ 21.000,00 + R$ 0,00 = − R$ 2.622,75");
   assert.match(r[1], /= − R\$ 2\.622,75$/);
   const ap = explicar("aportes", ana, ex.perfis.P1, indice).contas.map(limpa);
   assert.equal(ap.length, 3);

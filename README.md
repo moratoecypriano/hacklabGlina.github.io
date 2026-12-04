@@ -21,10 +21,10 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 ## O que a página mostra
 
 - **Abertura:** a cada carregamento, a Lina acena, tira uma moeda do bolso e a lança para o alto; a moeda vira o "$" do logo, que pousa no cabeçalho. Dura cerca de 6 segundos, não tem botões e não se repete ao navegar entre meses. Quem pede menos movimento no sistema (ou abre o endereço com `?abertura=0`) entra direto no site. Animação criada pela equipe.
-- **Primeiro o que importa:** quanto você tem e se ganhou ou perdeu no mês, em verde ou vermelho.
+- **Primeiro o que importa:** quanto você tem e quanto o saldo subiu ou caiu no mês, em verde ou vermelho.
 - **A Lina lê o mês, sem repetir números:** por exemplo, "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu. O que mais pesou foi a queda da cota."
-- **Conta armada:** o saldo subiu, menos o que você colocou, igual ao que você ganhou ou perdeu. Setas marcam o dinheiro que entrou e saiu.
-- **Por quê:** o que formou o ganho ou a perda do mês, em barras que saem da mesma linha do zero: variação dos fundos, câmbio (listrado) e custos, somando o mesmo resultado da conta armada. O dinheiro colocado ou retirado aparece só em "O que mudou", para não ter um número com dois sinais na tela.
+- **O que mudou, como uma soma:** o que você colocou, mais o que retirou, mais o rendimento do mês, é igual a quanto o saldo mudou. O seu dinheiro aparece com o sinal natural (colocou +, retirou −) e na cor do texto; só o rendimento e o total ficam verde ou vermelho. Setas marcam o dinheiro que entrou e saiu.
+- **Por quê:** o que formou o rendimento do mês, em barras que saem da mesma linha do zero: variação dos fundos, câmbio (listrado) e custos, somando o mesmo rendimento de "O que mudou". Em "Ver todas as contas", o extrato detalhado traz todas as contas do mês abertas de uma vez.
 - **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** o rendimento da carteira e, para cada fundo, quanto a cota variou na moeda dela (com a bandeira), quanto a moeda variou frente ao real e o resultado em reais.
 - **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
 - **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia). A ligação de cada número com as linhas de dados fica no motor e nos testes.
@@ -108,7 +108,7 @@ js/
   racional.js            Aritmética exata com frações (sem ponto flutuante)
   dados.js               Leitura dos CSVs e cenários de quebra
   motor.js               Validações, decomposição, retorno e provas
-  frases.js              Frases da Lina e conta armada, a partir de modelos fixos
+  frases.js              Frases da Lina e a soma de O que mudou, a partir de modelos fixos
   graficos.js            Ponte do mês, fundos e panorama dos 12 meses, em HTML acessível
   provas.js              "Mostre a conta": fórmula com os valores e linhas de origem de cada número
   perguntas.js           "Pergunte ao extrato": respostas por modelos fixos, com origem e recusa

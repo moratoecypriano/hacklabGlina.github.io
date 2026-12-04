@@ -100,6 +100,21 @@ export function contaArmada(mes) {
   return { linhas, total, temMovimento: Boolean(e.aportes || e.resgates) };
 }
 
+/**
+ * "O que mudou" como soma: o que você colocou (+), o que retirou (−) e o rendimento do mês
+ * somam exatamente quanto o saldo subiu ou caiu. Nada aparece com sinal trocado.
+ */
+export function composicao(mes) {
+  const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
+  const delta = e.saldoFinal - e.saldoInicial;
+  const linhas = [];
+  if (e.aportes) linhas.push({ tipo: "entrada", rotulo: "Você colocou", valor: e.aportes, prova: "aportes" });
+  if (e.resgates) linhas.push({ tipo: "saida", rotulo: "Você retirou", valor: -e.resgates, prova: "resgates" });
+  linhas.push({ tipo: "rendimento", rotulo: "Rendimento do mês", valor: e.resultado, prova: "resultado" });
+  const total = { rotulo: delta > 0 ? "O saldo subiu" : delta < 0 ? "O saldo caiu" : "O saldo não mudou", valor: delta, prova: "variacao" };
+  return { linhas, total };
+}
+
 /** Itens do "por quê", na ordem da identidade: fundos, câmbio, custos. */
 export function causas(mes, perfil) {
   const e = Object.fromEntries(Object.entries(mes.exibido).map(([k, v]) => [k, centavos(v)]));
@@ -152,7 +167,7 @@ export function leituraDaLina(mes, perfil) {
   if (candidatos.length) {
     const maior = candidatos.reduce((a, b) => (Math.abs(b.valor) > Math.abs(a.valor) ? b : a));
     const verbo = maior.texto === "os custos" ? "foram" : "foi";
-    frases.push(`${maiuscula(maior.texto)} ${verbo} o que mais ${maior.valor > 0 ? "ajudou" : "prejudicou"} o resultado.`);
+    frases.push(`${maiuscula(maior.texto)} ${verbo} o que mais ${maior.valor > 0 ? "ajudou" : "prejudicou"} o rendimento.`);
   }
   return frases;
 }
