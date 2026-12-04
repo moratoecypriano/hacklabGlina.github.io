@@ -19,7 +19,7 @@ const MOEDAS = new Set(["USD", "EUR"]);
 export function noticiasDaCarteira(noticias, carteira) {
   const alvos = new Set(carteira.flatMap((a) => [a.ativo, a.moeda]).filter((x) => x && x !== "BRL"));
   return (noticias ?? [])
-    .map((n) => ({ id: n.id, mes: n.mes, resumo: n.resumo, texto: n.texto, confere: lerConfere(n.confere) }))
+    .map((n) => ({ id: n.id, mes: n.mes, texto: n.texto, confere: lerConfere(n.confere) }))
     .filter((n) => n.confere.some((c) => alvos.has(c.alvo)));
 }
 
@@ -29,15 +29,4 @@ export function noticiasDaCarteira(noticias, carteira) {
 export function noticiasDoMes(noticias, mes, assunto = null) {
   return (noticias ?? []).filter((n) => n.mes === mes && (
     !assunto || n.confere.some((c) => (assunto === "moeda" ? MOEDAS.has(c.alvo) : !MOEDAS.has(c.alvo)))));
-}
-
-/**
- * A notícia que a Lina cita no balão do mês: a do assunto que mais pesou no rendimento
- * (câmbio ou fundos, pelo tamanho de cada efeito). Mês sem notícia: null.
- */
-export function noticiaPrincipal(noticias, mes) {
-  const ns = noticiasDoMes(noticias, mes.mes);
-  if (!ns.length) return null;
-  const ativo = Math.abs(Number(mes.exibido?.efeitoAtivo ?? 0)), cambio = Math.abs(Number(mes.exibido?.efeitoCambio ?? 0));
-  return noticiasDoMes(ns, mes.mes, cambio > ativo ? "moeda" : "fundo")[0] ?? ns[0];
 }

@@ -7,7 +7,7 @@ import {
 } from "./frases.js";
 import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
 import { explicar, indexarLinhas, origem } from "./provas.js";
-import { noticiasDoMes, noticiaPrincipal } from "./noticias.js";
+import { noticiasDoMes } from "./noticias.js";
 import { PERGUNTAS, interpretar, responder, poseDaLina, POSES } from "./perguntas.js";
 
 const PADRAO = { perfil: "P1", mes: null }; // abre no mês mais recente
@@ -80,7 +80,6 @@ function desenharMes(perfil, mes) {
   if (mes.status !== "ok") return desenharBloqueado(perfil, mes);
 
   const leitura = leituraDaLina(mes, perfil);
-  const manchete = noticiaPrincipal(perfil.noticias, mes);
   const conta = composicao(mes);
   const itens = causas(mes, perfil);
   const estrangeiro = saldoEstrangeiro(mes);
@@ -126,7 +125,6 @@ function desenharMes(perfil, mes) {
           <div class="balao">
             <p class="quem">Lina</p>
             ${leitura.map((t) => `<p>${esc(t)}</p>`).join("")}
-            ${manchete ? `<p class="balao-noticia">${ICONES.jornal}<span><strong>No noticiário:</strong> ${esc(manchete.resumo)}</span></p>` : ""}
           </div>
         </div>
       </div>
