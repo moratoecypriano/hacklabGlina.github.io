@@ -68,7 +68,7 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 60 meses de carteira e 132 meses por fundo | Bate ao centavo |
 | Dados quebrados de propósito (linha apagada, linha duplicada, câmbio apagado) fazem o extrato recusar o mês e apontar as linhas, sem afetar os outros meses (T6 a T8) | Testado automaticamente |
-| 53 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| 54 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -135,7 +135,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 53 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
+node --test                               # 54 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
 ```
 
 ## Visão do assessor e do gestor (planejada)
