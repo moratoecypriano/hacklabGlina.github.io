@@ -6,13 +6,9 @@ import { noticiasDoMes } from "./noticias.js";
 import { centavos, reais, reaisComSinal, percentual, nomeDoMes, nomeDoCambio, saldoEstrangeiro } from "./frases.js";
 
 export const PERGUNTAS = [
-  { id: "saldo", texto: "Quanto eu tenho?" },
   { id: "resultado", texto: "Ganhei ou perdi este mês?" },
   { id: "efeitos", texto: "Quanto foi o câmbio e quanto foi o fundo?" },
-  { id: "fluxos", texto: "Quanto coloquei e retirei?" },
   { id: "custos", texto: "Quanto paguei de taxa?" },
-  { id: "resultado@todos", texto: "Quanto rendi no período todo?" },
-  { id: "pior", texto: "Qual foi o meu pior mês?" },
   { id: "noticia", texto: "O que aconteceu no mercado?" },
 ];
 
