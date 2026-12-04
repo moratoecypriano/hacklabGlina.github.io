@@ -20,6 +20,7 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 
 ## O que a página mostra
 
+- **Abertura:** a cada carregamento, a Lina acena, tira uma moeda do bolso e a lança para o alto; a moeda vira o "$" do logo, que pousa no cabeçalho. Dura cerca de 6 segundos, não tem botões e não se repete ao navegar entre meses. Quem pede menos movimento no sistema (ou abre o endereço com `?abertura=0`) entra direto no site. Animação criada pela equipe.
 - **Primeiro o que importa:** quanto você tem e se ganhou ou perdeu no mês, em verde ou vermelho.
 - **A Lina lê o mês, sem repetir números:** por exemplo, "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu. O que mais pesou foi a queda da cota."
 - **Conta armada:** o saldo subiu, menos o que você colocou, igual ao que você ganhou ou perdeu. Setas marcam o dinheiro que entrou e saiu.
@@ -112,7 +113,9 @@ js/
   provas.js              "Mostre a conta": fórmula com os valores e linhas de origem de cada número
   perguntas.js           "Pergunte ao extrato": respostas por modelos fixos, com origem e recusa
   app.js                 Interface da página
+  abertura.js            Animação de abertura
 css/estilo.css           Estilo, com modo escuro
+css/abertura.css         Estilo da abertura
 tests/                   Testes automáticos (node --test)
 .github/workflows/       Testes no GitHub Actions a cada envio
 docs/

@@ -22,3 +22,4 @@ O extrato publicado não usa IA em tempo de execução: as frases saem de modelo
 | 03/12/2026 | Claude (Anthropic) | Pergunte à Lina (chat com poses por tipo de resposta), conta sem lista de origem, rendimento ao fim dos fundos, conferência dos custos por perfil | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Lina preocupada nos meses com perda, chat só com a última resposta, rascunho da matriz de acesso do assessor | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Nome VisuaLina (ideia da equipe), cabeçalho com a Lina e rascunho dos textos da submissão | A preencher |
+| 04/12/2026 | Claude (Anthropic) | Integração da animação de abertura criada pela equipe: execução a cada carregamento, enquadramento da cintura para cima, manga redesenhada, pouso do logo no cabeçalho e respeito à preferência por menos movimento | A preencher |

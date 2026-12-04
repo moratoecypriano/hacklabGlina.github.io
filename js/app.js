@@ -109,7 +109,7 @@ function desenharMes(perfil, mes) {
       <p class="saldo-valor"><button type="button" class="num-prova" data-prova="saldoFinal" aria-label="Saldo: ${reais(centavos(mes.exibido.saldoFinal))}. Mostrar a conta">${reais(centavos(mes.exibido.saldoFinal))}</button></p>
       <p class="saldo-resultado ${sentido(resultado)}">${ganhouPerdeu}</p>
       <p class="saldo-extra">em ${dataCurta(mes.fechamento)}${estrangeiro ? `, o mesmo que ${esc(estrangeiro)}` : ""}</p>
-      <p class="dica">Toque em qualquer valor para ver a conta e de onde ele veio.</p>
+      <p class="dica">Toque em qualquer valor para ver a conta.</p>
     </section>
 
     <section class="bloco" aria-labelledby="t-mudou">

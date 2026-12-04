@@ -61,6 +61,7 @@ body {
 .marca h1 { margin: 0; font-size: 1.9rem; letter-spacing: -.02em; color: var(--petroleo); line-height: 1.1; }
 .marca .cifrao { color: var(--laranja); }
 .marca .nome-lina { font-weight: 800; }
+.marca h1 { letter-spacing: -.02em; }
 .marca p { margin: .25rem 0 0; color: var(--tinta-suave); font-size: .95rem; max-width: 40rem; }
 
 .escolhas { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: end; margin: 1.25rem 0 .5rem; }
