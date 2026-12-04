@@ -211,7 +211,7 @@ export function responder(pedido, perfil, mesSelecionado) {
       const texto = alvo.metrica === "rendimento" && pct
         ? `${r}, o rendimento foi de ${pct}, sem contar o dinheiro que entrou ou saiu. Em reais, você ${ganhouPerdeu(res)}.`
         : `${r}, você ${ganhouPerdeu(res)}, sem contar o dinheiro que colocou ou retirou.${pct ? ` Rendimento: ${pct}${unico ? "" : ", com os meses multiplicados, não somados"}.` : ""}`;
-      return { texto, provas: noSelecionado ? ["resultado"] : [], ids: ids("resultado"), irPara };
+      return { texto, provas: noSelecionado ? ["resultado"] : [], ids: ids("resultado"), irPara, negativo: res < 0 };
     }
     case "efeitos": {
       const fundo = perfil.carteira.length > 1 ? "os fundos" : "a cota";
@@ -279,6 +279,7 @@ export const POSES = {
   pior: "lina-prancheta",
   melhor: "lina-prancheta",
   mesesPerda: "lina-prancheta",
+  perda: "lina-alerta",         // resultado negativo: preocupada, sem alarme
   limite: "lina-alerta",        // previsão, recomendação, imposto, comparações
   bloqueio: "lina-alerta",      // mês cujos dados não fecham
   naoSei: "lina-pensando",      // não entendeu ou fora do período
@@ -286,5 +287,6 @@ export const POSES = {
 
 export function poseDaLina(resposta, metrica) {
   if (resposta.recusa) return POSES[resposta.tipo] ?? POSES.naoSei;
+  if (resposta.negativo) return POSES.perda;
   return POSES[metrica] ?? "lina-explicando";
 }

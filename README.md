@@ -27,7 +27,7 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 - **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** o rendimento da carteira e, para cada fundo, quanto a cota variou na moeda dela (com a bandeira), quanto a moeda variou frente ao real e o resultado em reais.
 - **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
 - **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia). A ligação de cada número com as linhas de dados fica no motor e nos testes.
-- **Pergunte à Lina:** um chat em que a Lina responde, com uma pose para cada tipo de resposta (cofrinho para saldo e aportes, comparando para câmbio e fundo, prancheta para taxas e listas, alerta quando se recusa, pensando quando não entende). Há perguntas prontas e um campo livre que entende o assunto (saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês) e o período (um mês citado, "mês passado", "últimos 5 meses", "de março a junho", "este ano", o período todo). Previsões, recomendações, impostos, comparações com índices, outros investidores e datas fora do período são recusados com o motivo. Não há IA em tempo de execução: as respostas saem de regras fixas, testadas numa base de 100 perguntas com resposta esperada ([tests/perguntas-base.json](tests/perguntas-base.json)), incluindo 20 pegadinhas. **Resultado: 100 de 100.**
+- **Pergunte à Lina:** um chat em que a Lina responde, com uma pose para cada tipo de resposta (cofrinho para saldo e aportes, comparando para câmbio e fundo, prancheta para taxas e listas, preocupada quando houve perda ou quando se recusa, pensando quando não entende). Há perguntas prontas e um campo livre que entende o assunto (saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês) e o período (um mês citado, "mês passado", "últimos 5 meses", "de março a junho", "este ano", o período todo). Previsões, recomendações, impostos, comparações com índices, outros investidores e datas fora do período são recusados com o motivo. Não há IA em tempo de execução: as respostas saem de regras fixas, testadas numa base de 100 perguntas com resposta esperada ([tests/perguntas-base.json](tests/perguntas-base.json)), incluindo 20 pegadinhas. **Resultado: 100 de 100.**
 - **Ganho em verde, perda em vermelho**, sempre com ▲▼ e as palavras "ganhou" e "perdeu". O par de cores foi validado para daltonismo.
 
 ## Como cada mês é explicado
@@ -134,6 +134,10 @@ python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem va
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
 node --test                               # 53 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
 ```
+
+## Visão do assessor e do gestor (planejada)
+
+O nível difícil do desafio pede um painel do assessor com permissões por perfil. Ele não está na demo: num site estático, todos os dados chegam ao navegador, e "cada assessor vê só os próprios clientes" seria só aparência. Em vez de encenar, planejamos a visão em [docs/matriz-de-acesso.md](docs/matriz-de-acesso.md): papéis, o que cada um pode ver, regras de privacidade e como o mesmo motor consolida a carteira de vários clientes sem perder a prova de cada número.
 
 ## Acessibilidade
 

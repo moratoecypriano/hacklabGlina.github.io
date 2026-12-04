@@ -20,3 +20,4 @@ O extrato publicado não usa IA em tempo de execução: as frases saem de modelo
 | 03/12/2026 | Claude (Anthropic) | Assistente com períodos e base de 100 perguntas com teste (pedido da equipe); nova frase da Lina; correção do aviso vazio; links do repositório renomeado | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Ajustes pedidos pela equipe: retirada do Teste a prova da página, nova fala da Lina, explicação dos custos, bandeiras, gráfico do Por quê a partir do zero, rendimento junto dos fundos | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Pergunte à Lina (chat com poses por tipo de resposta), conta sem lista de origem, rendimento ao fim dos fundos, conferência dos custos por perfil | A preencher |
+| 03/12/2026 | Claude (Anthropic) | Lina preocupada nos meses com perda, chat só com a última resposta, rascunho da matriz de acesso do assessor | A preencher |

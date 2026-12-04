@@ -120,7 +120,7 @@ function desenharMes(perfil, mes) {
           ${linhaConta({ ...conta.total, prova: "resultado" }, `conta-total ${sentido(conta.total.valor)}`)}
         </div>
         <div class="lina" role="group" aria-label="O que a Lina diz">
-          <img src="assets/lina/lina-rosto.webp" alt="" width="256" height="256">
+          <img src="assets/lina/${resultado < 0 ? "lina-alerta-rosto" : "lina-rosto"}.webp" alt="" width="256" height="256">
           <div class="balao">
             <p class="quem">Lina</p>
             ${leitura.map((t) => `<p>${esc(t)}</p>`).join("")}
@@ -173,7 +173,9 @@ function falaDaLina(pose, html) {
 
 function desenharConversa() {
   const boasVindas = falaDaLina(POSES.ola, "<p>Oi! Eu respondo com os números do seu extrato. Escolha uma pergunta ou escreva a sua, sobre um mês ou um período.</p>");
-  return boasVindas + conversa.mensagens.slice(-6).map((m) => (m.de === "voce"
+  // Só a última pergunta e a resposta; sem pergunta, as boas-vindas.
+  if (!conversa.mensagens.length) return boasVindas;
+  return conversa.mensagens.slice(-2).map((m) => (m.de === "voce"
     ? `<div class="msg msg-voce"><div class="msg-balao">${esc(m.texto)}</div></div>`
     : falaDaLina(m.pose, m.html))).join("");
 }

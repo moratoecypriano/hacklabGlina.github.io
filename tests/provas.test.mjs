@@ -93,4 +93,6 @@ test("Lina no chat: cada tipo de resposta tem uma pose que existe", async () => 
   assert.equal(poseDaLina({ recusa: "x", tipo: "limite" }), "lina-alerta");
   assert.equal(poseDaLina({ recusa: "x" }), "lina-pensando");
   assert.equal(poseDaLina({ texto: "x" }, "efeitos"), "lina-comparando");
+  assert.equal(poseDaLina({ texto: "x", negativo: true }, "resultado"), "lina-alerta");
+  assert.equal(poseDaLina({ texto: "x", negativo: false }, "resultado"), "lina-explicando");
 });
