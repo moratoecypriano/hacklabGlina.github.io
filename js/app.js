@@ -5,7 +5,7 @@ import { calcularExtrato } from "./motor.js";
 import {
   leituraDaLina, composicao, causas, nomeDoMes, dataCurta, reais, reaisComSinal, percentual, saldoEstrangeiro, centavos,
 } from "./frases.js";
-import { cascata, fundos, panorama, resumoPeriodo, ICONES } from "./graficos.js";
+import { cascata, fundos, panorama, resumoPeriodo, somaDoPeriodo, nomeDoPeriodo, ICONES } from "./graficos.js";
 import { explicar, indexarLinhas, origem } from "./provas.js";
 import { noticiasDoMes } from "./noticias.js";
 import { PERGUNTAS, interpretar, responder, poseDaLina, POSES } from "./perguntas.js";
@@ -17,6 +17,8 @@ let dadosOriginais = null;
 let dadosAtuais = null;
 let indice = null;
 let conversa = { perfil: null, mensagens: [] };
+// Escolha de período nos 12 meses: ativo = esperando os toques; ini e fim = meses escolhidos.
+let periodo = { perfil: null, ativo: false, ini: null, fim: null };
 
 const $ = (sel) => document.querySelector(sel);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -199,8 +201,45 @@ function desenharPanorama(perfil) {
     <details class="bloco secao-recolhivel">
       <summary><h2>Os 12 meses</h2><span class="previa">${esc(previaPeriodo(perfil))}</span></summary>
       <p class="resumo-periodo">${esc(resumoPeriodo(perfil))}</p>
-      ${panorama(perfil, estado.mes)}
+      <div id="area-periodo">${desenharAreaPeriodo(perfil)}</div>
     </details>`;
+}
+
+function desenharAreaPeriodo(perfil) {
+  if (periodo.perfil !== perfil.perfil) periodo = { perfil: perfil.perfil, ativo: false, ini: null, fim: null };
+  const { ativo, ini, fim } = periodo;
+  const selecao = ini ? { ini: fim && fim < ini ? fim : ini, fim: fim && fim > ini ? fim : ini } : null;
+  const instrucao = !ativo ? "" : !ini ? "Toque no mês inicial." : "Agora toque no mês final.";
+  return `
+    <div class="periodo-barra">
+      <button type="button" class="botao-periodo" data-periodo="alternar" aria-pressed="${ativo}">${ativo ? "Cancelar" : "Período"}</button>
+      <p class="periodo-instrucao" aria-live="polite">${instrucao}</p>
+    </div>
+    ${panorama(perfil, estado.mes, selecao)}
+    ${!ativo && ini && fim ? caixaPeriodo(perfil, ini, fim) : ""}`;
+}
+
+function caixaPeriodo(perfil, a, b) {
+  const s = somaDoPeriodo(perfil, a, b);
+  const titulo = nomeDoPeriodo(s.ini, s.fim);
+  if (s.bloqueados) {
+    return `<div class="caixa-periodo" role="status"><p class="periodo-titulo">${esc(titulo)}</p>
+      <p>Não foi possível calcular: ${esc(s.bloqueados.map(nomeDoMes).join(", "))} tem dados que não fecham.</p></div>`;
+  }
+  const r = s.resultado;
+  const frase = r > 0 ? `<span aria-hidden="true">▲</span> Você ganhou ${reais(r)}` : r < 0 ? `<span aria-hidden="true">▼</span> Você perdeu ${reais(r)}` : "Você não ganhou nem perdeu";
+  const fluxo = [s.aportes ? `colocou ${reais(s.aportes)}` : "", s.resgates ? `retirou ${reais(s.resgates)}` : ""].filter(Boolean);
+  return `<div class="caixa-periodo" role="status">
+    <p class="periodo-titulo">${esc(titulo)}</p>
+    <p class="periodo-valor ${sentido(r)}">${frase}</p>
+    <p class="periodo-extra">sem contar o dinheiro que você ${fluxo.length ? fluxo.join(" e ") : "colocou ou retirou (não houve)"}. O saldo foi de ${reais(s.saldoInicial)} para ${reais(s.saldoFinal)}.</p>
+    <button type="button" class="link" data-periodo="limpar">Limpar período</button>
+  </div>`;
+}
+
+function redesenharPeriodo() {
+  const area = $("#area-periodo");
+  if (area) area.innerHTML = desenharAreaPeriodo(extrato.perfis[estado.perfil]);
 }
 
 function previaPeriodo(perfil) {
@@ -316,6 +355,26 @@ function recalcular(dados) {
 
 function ligarExtrato() {
   const cliques = (ev) => {
+    const botaoPeriodo = ev.target.closest("[data-periodo]");
+    if (botaoPeriodo) {
+      periodo = botaoPeriodo.dataset.periodo === "limpar" || periodo.ativo
+        ? { ...periodo, ativo: false, ini: null, fim: null }
+        : { ...periodo, ativo: true, ini: null, fim: null };
+      redesenharPeriodo();
+      $("#area-periodo .botao-periodo")?.focus();
+      return;
+    }
+    // Escolhendo período: tocar num mês marca o início e depois o fim, em vez de abrir o mês.
+    const coluna = ev.target.closest(".coluna");
+    if (coluna && periodo.ativo) {
+      ev.preventDefault();
+      const mes = coluna.getAttribute("href").slice(-7);
+      if (!periodo.ini) periodo = { ...periodo, ini: mes };
+      else periodo = { ...periodo, fim: mes, ativo: false };
+      redesenharPeriodo();
+      $(`#area-periodo .coluna[href$="${mes}"]`)?.focus();
+      return;
+    }
     const prova = ev.target.closest("[data-prova]");
     if (prova) return mostrarConta(prova.dataset.prova);
     // Pergunta pronta: só preenche o campo; a resposta vem ao tocar em "Perguntar".

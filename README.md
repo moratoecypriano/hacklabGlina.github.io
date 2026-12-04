@@ -27,7 +27,7 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 - **Por quê:** o que formou o rendimento do mês, em barras que saem da mesma linha do zero: variação dos fundos, câmbio (listrado) e custos, somando o mesmo rendimento de "O que mudou". Em "Ver todas as contas", o extrato detalhado traz todas as contas do mês abertas de uma vez.
 - **No noticiário:** nos meses em que algo mexeu com o mercado, uma linha abaixo das barras conta o que aconteceu no mundo, como "Véspera das eleições no Brasil. Períodos eleitorais costumam trazer especulação, e muita gente compra dólar e euro para se proteger." O texto vem de [data/noticias.csv](data/noticias.csv), como os preços: a Lina não inventa causas, só repete a fonte. Cada pessoa vê só as notícias dos seus fundos e das suas moedas, e um teste confere que toda notícia combina com os números (se a frase diz que o dólar subiu, ele subiu naquele mês).
 - **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** o rendimento da carteira e, para cada fundo, quanto a cota variou na moeda dela (com a bandeira), quanto a moeda variou frente ao real e o resultado em reais.
-- **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela.
+- **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela. O botão "Período" permite tocar num mês inicial e num final: uma caixa abaixo do gráfico mostra quanto a pessoa ganhou ou perdeu no período, em verde ou vermelho, sem contar o dinheiro que colocou ou retirou, e de quanto a quanto foi o saldo.
 - **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia). A ligação de cada número com as linhas de dados fica no motor e nos testes.
 - **Pergunte à Lina:** um chat em que a Lina responde, com uma pose para cada tipo de resposta (cofrinho para saldo e aportes, comparando para câmbio e fundo, prancheta para taxas e listas, preocupada quando houve perda ou quando se recusa, pensando quando não entende). Há perguntas prontas (que preenchem o campo; a resposta vem ao tocar em "Perguntar") e um campo livre que entende o assunto (saldo, ganho ou perda, rendimento, câmbio, aportes, resgates, taxas, pior ou melhor mês e o que aconteceu no mercado, como "por que o dólar subiu?") e o período (um mês citado, "mês passado", "últimos 5 meses", "de março a junho", "este ano", o período todo). Previsões, recomendações, impostos, comparações com índices, outros investidores e datas fora do período são recusados com o motivo. Não há IA em tempo de execução: as respostas saem de regras fixas, testadas numa base de 100 perguntas com resposta esperada ([tests/perguntas-base.json](tests/perguntas-base.json)), incluindo 20 pegadinhas. **Resultado: 100 de 100.**
 - **Ganho em verde, perda em vermelho**, sempre com ▲▼, sinais + e − e as palavras "subiu", "caiu", "ganhou" e "perdeu", para que ninguém dependa só da cor.
@@ -73,7 +73,7 @@ Ao longo do período há meses em que a cota e o câmbio andam em sentidos opost
 | Cotas calculadas batem com as cotas declaradas em todos os fechamentos | Conferida |
 | Motor do site comparado ao gabarito (teste T9): 60 meses de carteira e 132 meses por fundo | Bate ao centavo |
 | Dados quebrados de propósito (linha apagada, linha duplicada, câmbio apagado) fazem o extrato recusar o mês e apontar as linhas, sem afetar os outros meses (T6 a T8) | Testado automaticamente |
-| 57 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
+| 58 testes automáticos, incluindo a base de 100 perguntas do assistente, rodam a cada mudança no GitHub Actions | Ver o selo no topo |
 
 Três caminhos independentes chegam ao mesmo número: a planilha com fórmulas, o protótipo em frações exatas e o motor do site.
 
@@ -142,7 +142,7 @@ python3 scripts/gerar_dados.py            # dados fictícios, sempre os mesmos
 python3 scripts/gerar_gabarito.py         # planilha com fórmulas, ainda sem valores
 # abra gabarito/gabarito.xlsx no Excel ou LibreOffice e salve, para calcular
 python3 scripts/exportar_gabarito.py      # valores para os testes e conferências internas
-node --test                               # 57 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
+node --test                               # 58 testes: motor, frases, gráficos, provas e perguntas (Node 20 ou mais recente, sem dependências)
 ```
 
 ## Visão do assessor e do gestor (planejada)

@@ -88,7 +88,7 @@ export function fundos(mes, perfil) {
 const seta = (v) => (v > 0 ? '<span aria-hidden="true">▲</span>' : v < 0 ? '<span aria-hidden="true">▼</span>' : "");
 
 /** Os 12 meses: resultado de cada mês, com destaque para os meses em que saldo e resultado andaram em sentidos opostos. */
-export function panorama(perfil, mesAtual) {
+export function panorama(perfil, mesAtual, selecao = null) {
   const meses = perfil.meses.map((m) => {
     if (m.status !== "ok") return { mes: m.mes, bloqueado: true };
     const e = Object.fromEntries(Object.entries(m.exibido).map(([k, v]) => [k, centavos(v)]));
@@ -100,7 +100,8 @@ export function panorama(perfil, mesAtual) {
   const colunas = meses.map((m) => {
     const [ano, mm] = m.mes.split("-");
     const rotulo = MES_CURTO[Number(mm) - 1];
-    const atual = m.mes === mesAtual ? "atual" : "";
+    const atual = (m.mes === mesAtual ? "atual " : "") +
+      (selecao && m.mes >= selecao.ini && m.mes <= selecao.fim ? "no-periodo" : selecao && m.mes === selecao.ini ? "no-periodo" : "");
     if (m.bloqueado) {
       return `<a class="coluna bloqueada ${atual}" href="#${perfil.perfil}-${m.mes}" aria-label="${nomeDoMes(m.mes)}: não foi possível calcular">
         <span class="metade cima"></span><span class="metade baixo"><span class="barra-mes nada"></span></span>
@@ -146,6 +147,28 @@ export function panorama(perfil, mesAtual) {
       ${temOpostos ? '<span><span class="marca-oposto" aria-hidden="true"></span>o saldo andou para um lado e o resultado para o outro</span>' : ""}
     </p>
     ${tabela}`;
+}
+
+/**
+ * Soma de um período escolhido no gráfico dos 12 meses (mês inicial e final inclusos).
+ * Devolve {ini, fim, bloqueados} ou {ini, fim, resultado, saldoInicial, saldoFinal, aportes, resgates, meses}, em centavos.
+ */
+export function somaDoPeriodo(perfil, a, b) {
+  const [ini, fim] = a <= b ? [a, b] : [b, a];
+  const meses = perfil.meses.filter((m) => m.mes >= ini && m.mes <= fim);
+  const bloqueados = meses.filter((m) => m.status !== "ok").map((m) => m.mes);
+  if (bloqueados.length) return { ini, fim, bloqueados };
+  const e = meses.map((m) => Object.fromEntries(Object.entries(m.exibido).map(([k, v]) => [k, centavos(v)])));
+  const soma = (k) => e.reduce((s, x) => s + x[k], 0);
+  return { ini, fim, meses: meses.length, resultado: soma("resultado"), aportes: soma("aportes"), resgates: soma("resgates"),
+    saldoInicial: e[0].saldoInicial, saldoFinal: e[e.length - 1].saldoFinal };
+}
+
+/** "De março a julho de 2026", "De novembro de 2025 a julho de 2026" ou "Em julho de 2026". */
+export function nomeDoPeriodo(ini, fim) {
+  if (ini === fim) return `Em ${nomeDoMes(ini)}`;
+  const mesmoAno = ini.slice(0, 4) === fim.slice(0, 4);
+  return `De ${mesmoAno ? nomeDoMes(ini).replace(/ de \d{4}$/, "") : nomeDoMes(ini)} a ${nomeDoMes(fim)}`;
 }
 
 /** Resumo dos 12 meses em uma frase. */

@@ -38,3 +38,22 @@ test("fundos: a Dora vê três fundos, cada um com cota, moeda e resultado", asy
   assert.equal((html.match(/class="fundo"/g) ?? []).length, 3);
   assert.match(html, /O euro frente ao real/);
 });
+
+test("período nos 12 meses: a soma fecha com o saldo e a ordem dos toques não importa", async () => {
+  const { somaDoPeriodo, nomeDoPeriodo } = await import("../js/graficos.js");
+  const ex = calcularExtrato(await dadosReais());
+  for (const p of Object.values(ex.perfis)) {
+    const s = somaDoPeriodo(p, "2026-07", "2026-03");
+    assert.equal(s.ini, "2026-03");
+    assert.equal(s.meses, 5);
+    assert.equal(s.saldoFinal - s.saldoInicial - s.aportes + s.resgates, s.resultado, p.perfil);
+  }
+  const ana = somaDoPeriodo(ex.perfis.P1, "2026-07", "2026-07");
+  assert.equal(ana.resultado, -262275);
+  assert.equal(nomeDoPeriodo("2026-03", "2026-07"), "De março a julho de 2026");
+  assert.equal(nomeDoPeriodo("2025-11", "2026-02"), "De novembro de 2025 a fevereiro de 2026");
+  const quebrado = calcularExtrato(aplicarCenario(await dadosReais(), (await dadosReais()).cenarios[0]));
+  const bloq = Object.values(quebrado.perfis).find((p) => p.meses.some((m) => m.status !== "ok"));
+  const mesB = bloq.meses.find((m) => m.status !== "ok").mes;
+  assert.deepEqual(somaDoPeriodo(bloq, "2025-11", "2026-10").bloqueados, [mesB]);
+});
