@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { calcularExtrato } from "../js/motor.js";
-import { lerConfere, noticiasDoMes } from "../js/noticias.js";
+import { lerConfere, noticiasDoMes, noticiaPrincipal } from "../js/noticias.js";
 import { interpretar, responder } from "../js/perguntas.js";
 import { dadosReais } from "./util.mjs";
 
@@ -37,6 +37,8 @@ test("cada notícia diz o que os números mostram: se a frase diz que subiu, sub
       assert.equal(fim > ini ? "sobe" : "cai", sentido, `${n.id}: ${alvo} em ${n.mes}`);
     }
     assert.doesNotMatch(n.texto, /R\$|US\$|\d+,\d|%/, `${n.id}: notícia não traz números`);
+    assert.ok(n.resumo && n.resumo.length <= 90, `${n.id}: resumo curto para o balão da Lina`);
+    assert.doesNotMatch(n.resumo, /R\$|US\$|\d+,\d|%/, `${n.id}: resumo sem números`);
   }
 });
 
@@ -74,4 +76,12 @@ test("Lina: \"por que\" responde com a notícia do mês e cita a fonte fictícia
 
   assert.equal(responder("noticia", ex.perfis.P1, ex.perfis.P1.meses.find((m) => m.mes === "2026-10")).texto.includes("primeiro turno"), true);
   assert.equal(pergunta("P1", "2026-10", "o dólar vai subir?").r.tipo, "limite", "previsão continua recusada");
+});
+
+test("balão da Lina: cita a notícia do assunto que mais pesou no mês", async () => {
+  const ex = calcularExtrato(await dadosReais());
+  const principal = (p, m) => noticiaPrincipal(ex.perfis[p].noticias, ex.perfis[p].meses.find((x) => x.mes === m))?.id ?? null;
+  assert.equal(principal("P3", "2026-09"), "NOT-09", "Carla: o dólar pesou mais que os fundos");
+  assert.equal(principal("P1", "2026-07"), "NOT-07", "Ana: a queda da cota pesou mais");
+  assert.equal(principal("P1", "2026-06"), null, "mês calmo, sem notícia no balão");
 });

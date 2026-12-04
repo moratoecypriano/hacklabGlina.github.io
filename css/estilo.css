@@ -358,3 +358,5 @@ dialog#prova::backdrop { background: rgba(7, 24, 68, .45); }
 .noticiario p { margin: 0 0 .4rem; }
 .noticiario-titulo { font-weight: 700; color: var(--azul); }
 .noticiario-fonte { font-size: .85rem; color: var(--tinta-suave); margin-bottom: 0 !important; }
+.balao-noticia { display: flex; gap: .1rem; border-top: 1px solid var(--borda); padding-top: .5rem; margin-top: .5rem; }
+.balao-noticia .icone { flex: none; margin-top: .15em; color: var(--dourado); }

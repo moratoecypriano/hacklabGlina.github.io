@@ -108,12 +108,13 @@ Cotas declaradas de cada fundo de cada perfil em cada fechamento de mês. Servem
 
 ## noticias.csv
 
-O que aconteceu no mercado em cada mês, num cenário fictício coerente com os preços e o câmbio inventados. É a fonte da linha "No noticiário" e das respostas da Lina a "por que o dólar subiu?". Com dados reais, viria do serviço de notícias de mercado da instituição.
+O que aconteceu no mercado em cada mês, num cenário fictício coerente com os preços e o câmbio inventados. É a fonte da linha "No noticiário", da frase da Lina no balão do mês e das respostas da Lina a "por que o dólar subiu?". Com dados reais, viria do serviço de notícias de mercado da instituição.
 
 | Coluna | Descrição |
 | --- | --- |
 | `id` | `NOT-01`, `NOT-02`, … |
 | `mes` | Mês da notícia, `AAAA-MM` |
+| `resumo` | A mesma notícia em uma frase curta (até 90 caracteres), que a Lina cita no balão do mês |
 | `texto` | O que aconteceu, em uma ou duas frases, sem números |
 | `confere` | O que a notícia afirma sobre os dados, para o teste conferir: `ALVO:sentido` separados por `;`. Alvo é um fundo (`FGL`, `FRF`, `FEU`, `FBR`) ou uma moeda (`USD`, `EUR`); sentido é `sobe` ou `cai`, comparando o último dia útil do mês com o do mês anterior. Também decide quem vê a notícia: só quem tem o fundo ou a moeda citados. |
 
