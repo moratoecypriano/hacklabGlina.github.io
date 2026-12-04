@@ -2,7 +2,7 @@
 
 **Todos os dados são FICTÍCIOS.** Os fundos, as pessoas, os preços, o câmbio e as tarifas foram inventados para o Hacklab Glina 2026. Nada aqui é recomendação de investimento.
 
-Os arquivos de entrada são gerados por `scripts/gerar_dados.py`, que é determinístico: rodá-lo de novo produz os mesmos arquivos. Os arquivos `gabarito-*.csv` vêm da planilha `gabarito/gabarito.xlsx`. O `noticias.csv` foi escrito à mão pela equipe.
+Os arquivos de entrada são gerados por `scripts/gerar_dados.py`, que é determinístico: rodá-lo de novo produz os mesmos arquivos. Os arquivos `gabarito-*.csv` vêm da planilha `gabarito/gabarito.xlsx`. O `mercado.csv` foi escrito à mão pela equipe.
 
 Convenções gerais:
 
@@ -106,7 +106,7 @@ Cotas declaradas de cada fundo de cada perfil em cada fechamento de mês. Servem
 | `cotas_fechamento` | Cotas no último dia útil |
 | `qtd_movimentos` | Quantos movimentos o fundo teve no mês; vazio na posição inicial |
 
-## noticias.csv
+## mercado.csv
 
 O que aconteceu no mercado em cada mês, num cenário fictício coerente com os preços e o câmbio inventados. É a fonte da linha "No noticiário" e das respostas da Lina a "por que o dólar subiu?". Com dados reais, viria do serviço de notícias de mercado da instituição.
 

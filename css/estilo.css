@@ -354,10 +354,10 @@ dialog#prova::backdrop { background: rgba(7, 24, 68, .45); }
 .ponte-valor.perda { color: var(--perda); }
 
 /* No noticiário: o que aconteceu no mundo naquele mês, com a fonte marcada como fictícia. */
-.noticiario { max-width: 34rem; margin: 0 0 1rem; padding: .7rem .9rem; border-left: 3px solid var(--dourado); background: var(--superficie); border-radius: 0 var(--raio) var(--raio) 0; }
-.noticiario p { margin: 0 0 .4rem; }
-.noticiario-titulo { font-weight: 700; color: var(--azul); }
-.noticiario-fonte { font-size: .85rem; color: var(--tinta-suave); margin-bottom: 0 !important; }
+.contexto-mes { max-width: 34rem; margin: 0 0 1rem; padding: .7rem .9rem; border-left: 3px solid var(--dourado); background: var(--superficie); border-radius: 0 var(--raio) var(--raio) 0; }
+.contexto-mes p { margin: 0 0 .4rem; }
+.contexto-titulo { font-weight: 700; color: var(--azul); }
+.contexto-fonte { font-size: .85rem; color: var(--tinta-suave); margin-bottom: 0 !important; }
 
 /* Período nos 12 meses: botão, meses marcados e a caixa com a soma. */
 .periodo-barra { display: flex; align-items: center; gap: .75rem; margin: 0 0 .6rem; flex-wrap: wrap; }

@@ -1,5 +1,5 @@
 // Noticiário do mês: o que aconteceu no mundo e mexeu com os fundos ou com as moedas.
-// As notícias vêm de data/noticias.csv, como os preços: a Lina não inventa causas, só repete a fonte.
+// As notícias vêm de data/mercado.csv, como os preços: a Lina não inventa causas, só repete a fonte.
 // Na demo, o noticiário é fictício. Com dados reais, este arquivo viria do noticiário de mercado da instituição.
 
 /** "USD:sobe;FGL:cai" → [{alvo: "USD", sentido: "sobe"}, {alvo: "FGL", sentido: "cai"}] */

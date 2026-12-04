@@ -283,10 +283,10 @@ function listaOrigem(ids) {
 function noticiario(perfil, mes) {
   const ns = noticiasDoMes(perfil.noticias, mes.mes);
   if (!ns.length) return "";
-  return `<div class="noticiario" role="group" aria-label="No noticiário">
-    <p class="noticiario-titulo">${ICONES.jornal}No noticiário</p>
+  return `<div class="contexto-mes" role="group" aria-label="No noticiário">
+    <p class="contexto-titulo">${ICONES.jornal}No noticiário</p>
     ${ns.map((n) => `<p>${esc(n.texto)}</p>`).join("")}
-    <p class="noticiario-fonte">Cenário fictício, como os preços. Com dados reais, este texto viria do noticiário de mercado.</p>
+    <p class="contexto-fonte">Cenário fictício, como os preços. Com dados reais, este texto viria do noticiário de mercado.</p>
   </div>`;
 }
 

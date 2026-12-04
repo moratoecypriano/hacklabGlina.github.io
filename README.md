@@ -25,7 +25,7 @@ Este extrato separa, em reais, o que veio de aportes, resgates, variação da co
 - **A Lina lê o mês, sem repetir números:** por exemplo, "O saldo subiu porque você colocou dinheiro, não porque o investimento rendeu. O que mais pesou foi a queda da cota."
 - **O que mudou, como uma soma:** o que você colocou, mais o que retirou, mais o rendimento do mês, é igual a quanto o saldo mudou. O seu dinheiro aparece com o sinal natural (colocou +, retirou −) e na cor do texto; só o rendimento e o total ficam verde ou vermelho. Setas marcam o dinheiro que entrou e saiu.
 - **Por quê:** o que formou o rendimento do mês, em barras que saem da mesma linha do zero: variação dos fundos, câmbio (listrado) e custos, somando o mesmo rendimento de "O que mudou". Em "Ver todas as contas", o extrato detalhado traz todas as contas do mês abertas de uma vez.
-- **No noticiário:** nos meses em que algo mexeu com o mercado, uma linha abaixo das barras conta o que aconteceu no mundo, como "Véspera das eleições no Brasil. Períodos eleitorais costumam trazer especulação, e muita gente compra dólar e euro para se proteger." O texto vem de [data/noticias.csv](data/noticias.csv), como os preços: a Lina não inventa causas, só repete a fonte. Cada pessoa vê só as notícias dos seus fundos e das suas moedas, e um teste confere que toda notícia combina com os números (se a frase diz que o dólar subiu, ele subiu naquele mês).
+- **No noticiário:** nos meses em que algo mexeu com o mercado, uma linha abaixo das barras conta o que aconteceu no mundo, como "Véspera das eleições no Brasil. Períodos eleitorais costumam trazer especulação, e muita gente compra dólar e euro para se proteger." O texto vem de [data/mercado.csv](data/mercado.csv), como os preços: a Lina não inventa causas, só repete a fonte. Cada pessoa vê só as notícias dos seus fundos e das suas moedas, e um teste confere que toda notícia combina com os números (se a frase diz que o dólar subiu, ele subiu naquele mês).
 - **Detalhes recolhidos, para a tela continuar simples.** **Cada fundo no mês:** o rendimento da carteira e, para cada fundo, quanto a cota variou na moeda dela (com a bandeira), quanto a moeda variou frente ao real e o resultado em reais.
 - **Os 12 meses:** resultado de cada mês, com marca nos meses em que o saldo foi para um lado e o resultado para o outro, e a mesma informação em tabela. O botão "Período" permite tocar num mês inicial e num final: uma caixa abaixo do gráfico mostra quanto a pessoa ganhou ou perdeu no período, em verde ou vermelho, sem contar o dinheiro que colocou ou retirou, e de quanto a quanto foi o saldo.
 - **Mostre a conta:** tocar em qualquer valor abre a fórmula com os números substituídos. É ali que aparece o detalhe dos custos (tarifas, câmbio da operação, custódia). A ligação de cada número com as linhas de dados fica no motor e nos testes.
@@ -105,7 +105,7 @@ data/                    Dados fictícios e dicionário das colunas
   cambios.csv            Dólar e euro em cada dia útil
   movimentos.csv         Aportes, resgates e taxas em cotas
   posicoes.csv           Cotas declaradas em cada fechamento
-  noticias.csv           O que aconteceu no mercado em cada mês (cenário fictício), com a conferência dos números
+  mercado.csv           O que aconteceu no mercado em cada mês (cenário fictício), com a conferência dos números
   cenarios-quebra.json   Dados quebrados de propósito, usados nos testes T6 a T8
   gabarito-*.csv         Valores da planilha-gabarito, usados pelos testes
   dicionario.md          O que significa cada coluna
