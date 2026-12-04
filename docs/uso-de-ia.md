@@ -12,7 +12,7 @@ Registro contínuo, base para a declaração exigida no item 9.2 (vii) do edital
 | 03/12/2026 | Claude (Anthropic) | Primeira tela: frases da Lina, conta armada, seletor de perfil e mês, estado de mês bloqueado, capturas de tela para revisão | A preencher |
 
 O extrato publicado não usa IA em tempo de execução: as frases saem de modelos fixos preenchidos pelo motor de cálculo.
-| 03/12/2026 | Claude (Anthropic) | Ajustes pedidos pela equipe (nome Conta Aberta, setas, marca do câmbio, cores de ganho e perda, visão por fundo); gráficos da etapa 6 e validação das cores para daltonismo | A preencher |
+| 03/12/2026 | Claude (Anthropic) | Ajustes pedidos pela equipe (primeiro nome provisório, depois substituído por visuaLina, setas, marca do câmbio, cores de ganho e perda, visão por fundo); gráficos da etapa 6 e validação das cores para daltonismo | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Escada de complexidade das carteiras (ideia da equipe): Carla com dois fundos em dólar, novo perfil Elias com fundo em reais; regeneração do gabarito e dos testes | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Nova diagramação pedida pela equipe: saldo primeiro, leitura da Lina ao lado da conta sem repetir números, custos simplificados, seções recolhíveis | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Etapa 7: mostre a conta, perguntas guiadas com recusa e seção Teste a prova; testes de interação no navegador | A preencher |
@@ -21,5 +21,5 @@ O extrato publicado não usa IA em tempo de execução: as frases saem de modelo
 | 03/12/2026 | Claude (Anthropic) | Ajustes pedidos pela equipe: retirada do Teste a prova da página, nova fala da Lina, explicação dos custos, bandeiras, gráfico do Por quê a partir do zero, rendimento junto dos fundos | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Pergunte à Lina (chat com poses por tipo de resposta), conta sem lista de origem, rendimento ao fim dos fundos, conferência dos custos por perfil | A preencher |
 | 03/12/2026 | Claude (Anthropic) | Lina preocupada nos meses com perda, chat só com a última resposta, rascunho da matriz de acesso do assessor | A preencher |
-| 03/12/2026 | Claude (Anthropic) | Nome VisuaLina (ideia da equipe), cabeçalho com a Lina e rascunho dos textos da submissão | A preencher |
+| 03/12/2026 | Claude (Anthropic) | Nome visuaLina (ideia da equipe), cabeçalho com a Lina e rascunho dos textos da submissão | A preencher |
 | 04/12/2026 | Claude (Anthropic) | Integração da animação de abertura criada pela equipe: execução a cada carregamento, enquadramento da cintura para cima, manga redesenhada, pouso do logo no cabeçalho e respeito à preferência por menos movimento | A preencher |

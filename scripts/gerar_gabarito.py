@@ -105,7 +105,7 @@ def main():
     ws = wb.create_sheet("Leia-me")
     ws.column_dimensions["A"].width = 110
     linhas = [
-        ("Gabarito independente · Extrato com prova · Hacklab Glina 2026", F_TIT),
+        ("Gabarito independente · visuaLina · Hacklab Glina 2026", F_TIT),
         ("Todos os dados são FICTÍCIOS. Nada aqui é recomendação de investimento.", F_CAB),
         ("", F_TXT),
         ("Para que serve: conferir o motor de cálculo do site por um caminho separado. Aqui, todo resultado sai de fórmulas de planilha.", F_TXT),

@@ -1,4 +1,4 @@
-// Motor do Extrato com prova: valida os dados, decompõe cada mês e aponta a origem de cada número.
+// Motor do visuaLina: valida os dados, decompõe cada mês e aponta a origem de cada número.
 // Implementa docs/regras-do-calculo.md. Toda conta é exata (js/racional.js); arredonda só na exibição.
 
 import { Q, ZERO, UM } from "./racional.js";

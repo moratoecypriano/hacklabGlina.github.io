@@ -1,4 +1,4 @@
-// Abertura do VisuaLina: roda a cada carregamento da página, sem pausa nem repetição,
+// Abertura do visuaLina: roda a cada carregamento da página, sem pausa nem repetição,
 // e termina com o logo pousando no título do cabeçalho. Animação criada pela equipe;
 // adaptada para o site (braço que sai de uma manga redonda, Lina enquadrada da cintura para cima).
 

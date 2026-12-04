@@ -1,4 +1,4 @@
-"""Gera os dados fictícios do Extrato com prova.
+"""Gera os dados fictícios do visuaLina.
 
 Determinístico: rodar de novo produz os mesmos arquivos, byte a byte.
 Uso: python3 scripts/gerar_dados.py   (a partir da raiz do repositório)
