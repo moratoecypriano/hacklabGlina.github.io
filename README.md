@@ -128,7 +128,6 @@ tests/                   Testes automáticos (node --test)
 .github/workflows/       Testes no GitHub Actions a cada envio
 docs/
   regras-do-calculo.md   Convenções, fórmulas, validações e testes de aceitação
-  uso-de-ia.md           Registro do uso de IA
 scripts/
   gerar_dados.py         Gera os dados (Python 3, sem dependências)
   gerar_gabarito.py      Monta a planilha-gabarito (requer openpyxl)
@@ -171,4 +170,4 @@ O nível difícil do desafio pede um painel do assessor com permissões por perf
 
 - Créditos e licenças de terceiros: [CREDITOS.md](CREDITOS.md)
 - Licença: [LICENSE](LICENSE)
-- Uso de IA: [docs/uso-de-ia.md](docs/uso-de-ia.md)
+- Uso de IA: o Claude, da Anthropic, foi usado como assistente de desenvolvimento; a página publicada não usa IA em tempo de execução.
